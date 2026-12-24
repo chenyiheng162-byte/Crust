@@ -1,0 +1,59 @@
+# Fork-only evidence run for examples/royalty.crust. Not part of the pull request.
+name: royalty-evidence
+on:
+  push:
+    branches: [royalty-ci]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Pins
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          {
+            echo "run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "base $(git rev-parse HEAD~2)"
+            echo "example $(git rev-parse HEAD~1)"
+            echo "lean $(cat lean-toolchain)"
+            echo "rust $(cd harness && rustc --version)"
+            echo "litesvm $(grep -A1 'name = "litesvm"' harness/Cargo.lock | sed -n 's/version = //p' | tr -d '"')"
+          } | tee evidence/pins.log
+          # Only this workflow may differ from the commit offered in the pull request.
+          test "$(git diff --name-only HEAD~1 HEAD)" = .github/workflows/royalty-evidence.yml
+      - name: Full scripts/check.sh
+        run: |
+          set -o pipefail
+          scripts/check.sh 2>&1 | tee evidence/check.log
+      - name: Axioms, hashes, build time
+        run: |
+          set -euo pipefail
+          { cat examples/royalty.proof.lean; echo '#print axioms royalty.verified'; } > examples/zz_axioms.lean
+          lake env lean examples/zz_axioms.lean 2>&1 | tee evidence/axioms.log
+          rm examples/zz_axioms.lean
+          grep -q "'royalty.verified' depends on axioms: \[propext, Classical.choice, Quot.sound\]" evidence/axioms.log
+          if grep -nwE 'sorry|native_decide|axiom' examples/royalty.proof.lean; then exit 1; fi
+          sha256sum examples/royalty.crust examples/royalty.proof.lean build/royalty.so build/royalty.vectors.json | tee evidence/hashes.log
+          n=$(jq '.cases | length' build/royalty.vectors.json)
+          test "$n" -ge 500
+          t=$SECONDS
+          .lake/build/bin/crust-svm build examples/royalty.crust -o /tmp/again
+          echo "build-seconds $((SECONDS - t))" | tee -a evidence/pins.log
+          cmp /tmp/again/royalty.so build/royalty.so
+          cp build/royalty.* evidence/
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: royalty-evidence
+          path: evidence
