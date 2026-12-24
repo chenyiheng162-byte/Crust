@@ -1,0 +1,171 @@
+// A three-way royalty splitter. Revenue arrives as plain lamport transfers; each payee pulls
+// their own share, in any order and as often as they like. Shares are fixed when it is opened.
+//
+// Every share is rounded down on its own. Giving the platform "whatever is left" instead looks
+// harmless but is not. With 50/50/0 shares the platform could claim 1 lamport after the first
+// lamport of revenue, and the other two 1 each after the second: 3 paid out of 2 received.
+program royalty {
+  error { Unauthorized, SharesTooLarge, RevenueTooLarge, AmountIsZero, NotBacked, NothingDue }
+
+  const BPS: u64 = 10000;
+  // Keeps gross * BPS below 2^64: about 1.8 million SOL over the life of a split.
+  const MAX_GROSS: u64 = U64_MAX / BPS;
+  // Rent-exempt minimum of a 152-byte account, never counted as revenue.
+  const RESERVE: u64 = (128 + 152) * 6960;
+
+  state Split {
+    artist: pubkey,
+    producer: pubkey,
+    platform: pubkey,
+    artist_bps: u64,
+    producer_bps: u64,       // the platform's share is the remaining basis points
+    gross: u64,              // all revenue ever recorded; never decreases
+    artist_paid: u64,
+    producer_paid: u64,
+    platform_paid: u64,
+    invariant shares_fit: artist_bps + producer_bps <= BPS,
+    invariant gross_bounded: gross <= MAX_GROSS,
+    invariant artist_not_overpaid: artist_paid <= gross * artist_bps / BPS,
+    invariant producer_not_overpaid: producer_paid <= gross * producer_bps / BPS,
+    invariant platform_not_overpaid: platform_paid <= gross * (BPS - artist_bps - producer_bps) / BPS,
+  }
+
+  fn share(gross: u64, bps: u64) -> u64 { gross * bps / BPS }
+
+  instruction open(artist: pubkey, producer: pubkey, artist_bps: u64, producer_bps: u64)
+    accounts { init split: Split, platform: Signer }
+    ensures payees: split.artist == artist && split.producer == producer
+                 && split.platform == platform.key
+    ensures shares: split.artist_bps == artist_bps && split.producer_bps == producer_bps
+    ensures empty: split.gross == 0 && split.artist_paid == 0 && split.producer_paid == 0
+                && split.platform_paid == 0
+  {
+    require artist_bps <= BPS else SharesTooLarge;
+    require producer_bps <= BPS - artist_bps else SharesTooLarge;
+    split.artist = artist;
+    split.producer = producer;
+    split.platform = platform.key;
+    split.artist_bps = artist_bps;
+    split.producer_bps = producer_bps;
+  }
+
+  // Buyers pay the split account with a system transfer; anyone can then record the revenue.
+  // It only counts if the account really holds it on top of what is still owed and the reserve.
+  permissionless instruction record_revenue(amount: u64)
+    accounts { mut split: Split }
+    ensures credited: split.gross == old(split.gross) + amount
+    ensures backed: split.gross - split.artist_paid - split.producer_paid - split.platform_paid
+                  + RESERVE <= split.lamports
+    ensures nobody_paid: split.artist_paid == old(split.artist_paid)
+                      && split.producer_paid == old(split.producer_paid)
+                      && split.platform_paid == old(split.platform_paid)
+    ensures terms_fixed: split.artist == old(split.artist) && split.producer == old(split.producer)
+                      && split.platform == old(split.platform)
+                      && split.artist_bps == old(split.artist_bps)
+                      && split.producer_bps == old(split.producer_bps)
+  {
+    require amount > 0 else AmountIsZero;
+    require split.gross <= MAX_GROSS else RevenueTooLarge;
+    require amount <= MAX_GROSS - split.gross else RevenueTooLarge;
+    split.gross += amount;
+    let owed = split.gross - split.artist_paid - split.producer_paid - split.platform_paid;
+    require owed + RESERVE <= split.lamports else NotBacked;
+  }
+
+  instruction claim_artist
+    accounts { mut split: Split, mut artist: Signer }
+    ensures only_artist: old(split.artist) == artist.key
+    // The total paid depends on the revenue alone, not on when or how often anyone claimed.
+    ensures paid_in_full: split.artist_paid == split.gross * split.artist_bps / BPS
+    ensures received: artist.lamports - old(artist.lamports)
+                   == split.artist_paid - old(split.artist_paid)
+    ensures nothing_lost: split.lamports + artist.lamports
+                       == old(split.lamports) + old(artist.lamports)
+    ensures others_unaffected: split.gross == old(split.gross)
+                            && split.producer_paid == old(split.producer_paid)
+                            && split.platform_paid == old(split.platform_paid)
+    ensures terms_fixed: split.artist == old(split.artist) && split.producer == old(split.producer)
+                      && split.platform == old(split.platform)
+                      && split.artist_bps == old(split.artist_bps)
+                      && split.producer_bps == old(split.producer_bps)
+    ensures solvent: split.artist_paid + split.producer_paid + split.platform_paid <= split.gross
+    ensures stays_backed:
+      old(split.gross - split.artist_paid - split.producer_paid - split.platform_paid
+          + RESERVE <= split.lamports)
+      ==> split.gross - split.artist_paid - split.producer_paid - split.platform_paid
+          + RESERVE <= split.lamports
+  {
+    require split.artist == artist.key else Unauthorized;
+    let total = share(split.gross, split.artist_bps);
+    require total > split.artist_paid else NothingDue;
+    let due = total - split.artist_paid;
+    split.artist_paid = total;
+    move_lamports(split, artist, due);
+  }
+
+  instruction claim_producer
+    accounts { mut split: Split, mut producer: Signer }
+    ensures only_producer: old(split.producer) == producer.key
+    ensures paid_in_full: split.producer_paid == split.gross * split.producer_bps / BPS
+    ensures received: producer.lamports - old(producer.lamports)
+                   == split.producer_paid - old(split.producer_paid)
+    ensures nothing_lost: split.lamports + producer.lamports
+                       == old(split.lamports) + old(producer.lamports)
+    ensures others_unaffected: split.gross == old(split.gross)
+                            && split.artist_paid == old(split.artist_paid)
+                            && split.platform_paid == old(split.platform_paid)
+    ensures terms_fixed: split.artist == old(split.artist) && split.producer == old(split.producer)
+                      && split.platform == old(split.platform)
+                      && split.artist_bps == old(split.artist_bps)
+                      && split.producer_bps == old(split.producer_bps)
+    ensures solvent: split.artist_paid + split.producer_paid + split.platform_paid <= split.gross
+    ensures stays_backed:
+      old(split.gross - split.artist_paid - split.producer_paid - split.platform_paid
+          + RESERVE <= split.lamports)
+      ==> split.gross - split.artist_paid - split.producer_paid - split.platform_paid
+          + RESERVE <= split.lamports
+  {
+    require split.producer == producer.key else Unauthorized;
+    let total = share(split.gross, split.producer_bps);
+    require total > split.producer_paid else NothingDue;
+    let due = total - split.producer_paid;
+    split.producer_paid = total;
+    move_lamports(split, producer, due);
+  }
+
+  instruction claim_platform
+    accounts { mut split: Split, mut platform: Signer }
+    ensures only_platform: old(split.platform) == platform.key
+    ensures paid_in_full:
+      split.platform_paid == split.gross * (BPS - split.artist_bps - split.producer_bps) / BPS
+    ensures received: platform.lamports - old(platform.lamports)
+                   == split.platform_paid - old(split.platform_paid)
+    ensures nothing_lost: split.lamports + platform.lamports
+                       == old(split.lamports) + old(platform.lamports)
+    ensures others_unaffected: split.gross == old(split.gross)
+                            && split.artist_paid == old(split.artist_paid)
+                            && split.producer_paid == old(split.producer_paid)
+    ensures terms_fixed: split.artist == old(split.artist) && split.producer == old(split.producer)
+                      && split.platform == old(split.platform)
+                      && split.artist_bps == old(split.artist_bps)
+                      && split.producer_bps == old(split.producer_bps)
+    ensures solvent: split.artist_paid + split.producer_paid + split.platform_paid <= split.gross
+    ensures stays_backed:
+      old(split.gross - split.artist_paid - split.producer_paid - split.platform_paid
+          + RESERVE <= split.lamports)
+      ==> split.gross - split.artist_paid - split.producer_paid - split.platform_paid
+          + RESERVE <= split.lamports
+    // Rounding strands at most two lamports, however much revenue has passed through.
+    ensures dust_bounded:
+      split.artist_paid == split.gross * split.artist_bps / BPS
+        && split.producer_paid == split.gross * split.producer_bps / BPS
+      ==> split.gross - split.artist_paid - split.producer_paid - split.platform_paid <= 2
+  {
+    require split.platform == platform.key else Unauthorized;
+    let total = share(split.gross, BPS - split.artist_bps - split.producer_bps);
+    require total > split.platform_paid else NothingDue;
+    let due = total - split.platform_paid;
+    split.platform_paid = total;
+    move_lamports(split, platform, due);
+  }
+}
