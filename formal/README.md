@@ -14,6 +14,10 @@ lake exe conformance ../vectors/pq-key-registry-v1.json
 * `PqRegistry/Theorems.lean`: transition properties.
 * `PqRegistry/Serialization.lean`: encoding properties.
 * `Conformance.lean`: runs the JSON vectors through the model.
+* `PqRegistry/Processor.lean`: `processor.rs` line by line, with `UInt64` and real account lists.
+* `PqRegistry/Refinement.lean`: that copy agrees with `Model.step` ([details](../docs/REFINEMENT.md)).
+* `RegistryProcess.lean`: runs the copy on transactions from a file, for `../scripts/check_registry_refinement.py`.
+* `RefinementAudit.lean`: prints the axioms of the refinement theorems.
 
 Toolchain `leanprover/lean4:v4.36.0`, core Lean only (no Mathlib). The
 mapping to Rust and the theorem status table are in

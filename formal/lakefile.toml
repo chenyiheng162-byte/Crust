@@ -1,6 +1,6 @@
 name = "PqRegistry"
 version = "0.1.0"
-defaultTargets = ["PqRegistry", "conformance"]
+defaultTargets = ["PqRegistry", "conformance", "registry_process"]
 
 # No dependencies: core Lean 4 only (no Mathlib), so the model builds in
 # seconds and does not depend on a Mathlib revision.
@@ -11,3 +11,7 @@ name = "PqRegistry"
 [[lean_exe]]
 name = "conformance"
 root = "Conformance"
+
+[[lean_exe]]
+name = "registry_process"
+root = "RegistryProcess"

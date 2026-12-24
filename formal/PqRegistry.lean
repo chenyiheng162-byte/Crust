@@ -5,4 +5,5 @@ import PqRegistry.Instruction
 import PqRegistry.Commitment
 import PqRegistry.Model
 import PqRegistry.Theorems
+import PqRegistry.Refinement
 import PqRegistry.Serialization

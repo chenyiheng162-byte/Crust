@@ -48,10 +48,12 @@ Line numbers refer to commit-time sources; search for the named item if they dri
 | `Model.stepRemove` | `processor.rs:154-171`: writable `:156`, refund all lamports `:159-164`, `resize(0)` `:166`, `assign(system)` `:167` |
 | `Model.load` | `processor.rs:174-187`: owner `:179` (`NotRegistered`), `unpack` (`InvalidAccountData`), authority `:183` (`AuthorityMismatch`) |
 
-Not modelled: `RegistryInstruction::unpack` runs before the account checks
+Not in `step`: `RegistryInstruction::unpack` runs before the account checks
 (`processor.rs:46`), so `step` takes an already decoded `Ix`; the
-`NotEnoughAccountKeys` path; CPI failure modes of the system program; u64
-overflow (lamports are `Nat`); compute units.
+`NotEnoughAccountKeys` path; u64 overflow (lamports are `Nat`). `Processor.lean`
+has these three, and `Refinement.lean` proves that it agrees with `step`: see
+[REFINEMENT.md](REFINEMENT.md). Not modelled anywhere: CPI failure modes of the
+system program; compute units.
 
 ## Theorems
 
