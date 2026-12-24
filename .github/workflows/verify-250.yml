@@ -1,0 +1,31 @@
+name: verify-250
+on: {push: {branches: [verify-250]}}
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [proof, new-tests, adversarial, existing, size]
+    steps:
+      - uses: actions/checkout@v6
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - name: Lean
+        run: |
+          sudo apt-get update && sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          echo "CRUST_LEAN=$(ELAN_TOOLCHAIN="$(cat lean-toolchain)" elan which lean)" >> "$GITHUB_ENV"
+      - if: matrix.part == 'proof'
+        run: python3 -B tools/checked_u64.py
+      - if: matrix.part == 'new-tests'
+        run: python3 -B -m unittest -v tests.test_codegen_lean_checked
+      - if: matrix.part == 'adversarial'
+        run: python3 -B adv_check.py
+      - if: matrix.part == 'existing'
+        run: for t in prover pq_gate x402_release lean_audit lab; do echo "== $t"; python3 -B -m unittest tests.test_$t || r=1; done; exit ${r:-0}
+      - if: matrix.part == 'size'
+        run: git checkout -q origin/checked-u64-lean-codegen && python3 -B tools/size_gate.py
