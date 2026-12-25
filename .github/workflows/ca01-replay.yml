@@ -1,0 +1,60 @@
+# Replays the whole delivery on Linux. Not installed as a repository workflow:
+# to run it, copy this file to .github/workflows/ on a ci/** branch of a fork.
+# No secret, no deployment, nothing signed.
+name: CA-01 replay
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+concurrency:
+  group: ca-01-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  DIR: research/crust-anything/ca-01
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build -t ca01 - < "$DIR/ci/Dockerfile"
+      - name: Fetch the pinned source and crates (the only step with network)
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          docker run --rm -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/data:/data" -w "/repo/$DIR" ca01 \
+            python3 inventory/inventory.py fetch --source /data/src --cargo-home /data/cargo
+      - name: Tests (no network)
+        run: |
+          docker run --rm --network none -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/data:/data" -w "/repo/$DIR" \
+            -e CA01_SOURCE=/data/src -e CA01_CARGO_HOME=/data/cargo ca01 sh -ec '
+              python3 inventory/test_inventory.py -v
+              python3 tests/test_helpers.py -v
+              python3 tests/test_lowering.py -v
+              python3 tests/test_verify.py -v'
+      - name: Make everything again and compare (no network)
+        run: |
+          docker run --rm --network none -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/data:/data" -w "/repo/$DIR" ca01 \
+            python3 verify.py --source /data/src --cargo-home /data/cargo
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned Lean toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          echo "CRUST_LEAN=$(ELAN_TOOLCHAIN="$(cat lean-toolchain)" elan which lean)" >> "$GITHUB_ENV"
+      - name: Check the proofs
+        run: python3 -B "$DIR/proofs/prove.py"
