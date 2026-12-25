@@ -2,13 +2,13 @@
  "bounty": "CA-01 (#512)",
  "counts": {
   "executable": {
-   "total": 186,
-   "with_f64": 58,
+   "total": 196,
+   "with_f64": 68,
    "without_f64": 128
   },
   "generated": {
-   "total": 186,
-   "with_f64": 58,
+   "total": 196,
+   "with_f64": 68,
    "without_f64": 128
   },
   "proved": {
@@ -17,13 +17,13 @@
    "without_f64": 17
   },
   "runtime_tested": {
-   "total": 184,
-   "with_f64": 58,
+   "total": 194,
+   "with_f64": 68,
    "without_f64": 126
   },
   "type_checked": {
-   "total": 186,
-   "with_f64": 58,
+   "total": 196,
+   "with_f64": 68,
    "without_f64": 128
   }
  },
@@ -37,9 +37,9 @@
  },
  "denominator": {
   "active_function_bodies": 1337,
-  "blocked": 1151,
+  "blocked": 1141,
   "blocked_by_reason": {
-   "aggregate_type": 6,
+   "aggregate_type": 11,
    "array_too_large": 11,
    "bigint": 16,
    "closure": 1,
@@ -51,7 +51,7 @@
    "float_signed_zero_choice": 2,
    "float_unspecified_precision": 16,
    "fmt": 10,
-   "generic": 428,
+   "generic": 405,
    "heap_pointer": 32,
    "iterator_adapter": 1,
    "macro_expansion": 10,
@@ -60,32 +60,32 @@
    "output_too_large": 2,
    "slice": 83,
    "string": 157,
-   "vec": 243
+   "vec": 251
   },
   "difference": 0,
   "reference": 1337
  },
  "differential": {
-  "bodies": 186,
-  "bodies_compared": 184,
+  "bodies": 196,
+  "bodies_compared": 194,
   "bodies_not_callable": 2,
   "bodies_with_a_limit": 20,
-  "bodies_with_a_value_and_a_trap": 62,
-  "compared": 78697,
-  "crust_limit": 2136,
+  "bodies_with_a_value_and_a_trap": 64,
+  "compared": 85218,
+  "crust_limit": 2137,
   "deepest_call_nesting": 4001,
   "mismatches": 0,
   "seed": 512,
-  "traps": 8125,
-  "values": 70572
+  "traps": 8670,
+  "values": 76548
  },
  "files": {
-  "README.md": "bf4201140fc238c3426af0580c08c849b5c6790bdd186e2d069e960f8dc547f6",
+  "README.md": "fa92025b6980e33c0aaeee08614ba96c240d388211425678654285f8ab7d2e6e",
   "REUSE.toml": "db3078f4930f75eb3a09d45e3358e8c7ae60b9572a7018e1bd4f64859c42370e",
   "ci/Dockerfile": "4f4f374f0b36c423efcccdc53dde7b3d100bd1a07c24aee8c3e74019f42a7fc3",
   "ci/workflow.yml": "28120f89f7af667417d96c73c711cee38b5708b639800d13afcb21a11b403332",
-  "differential.json": "6b549a47a00027ac89d6027a2483c7be1cbcfd89eb340213cc17b218252ee1fd",
-  "differential.py": "fbcd8a295d0b9f7105d916acb5cd3415a5a6b842697a1091e61c2f600f5248df",
+  "differential.json": "5bbef9e909efa7152488b230adb6dc5fd60a2563dae049493dcd1ff578294010",
+  "differential.py": "e154df7791acae1504bff73455bdceccea9d34d47a3a71e60eebe50003902c60",
   "inventory.json": "10e82fc582a2a1babc6b37f203bb203dafcb4108eef2d15c210b6341f7821c8d",
   "inventory/Cargo.lock": "7dd48f34abb85f21fb23242ecbca8e4ee961288e9311616f9e31827b8a253794",
   "inventory/LICENSE-TheAlgorithms": "6d41c4f04905e2c652659b5e466c65603d414bc29dc4ea1086adc7207628166a",
@@ -97,18 +97,18 @@
   "inventory/source-manifest.json": "666a1fdcfb1ba38eef42f7c9ca5bc0c477c01c47a228bcd0ff962ff6070b062c",
   "inventory/test_inventory.py": "601aa6741ba57705a37f02171a78ffdbaef32897e8c8b3bca15c0af219083cac",
   "lower.py": "7d84c7ab786374b9c0874451b2d19683689e2c4dbebea01ae02d8130a94281e4",
-  "lowering.json": "fef01091f1c287349b6db8d1abb8315ed4be39a60048565e9197cc33c3f86752",
-  "lowering/README.md": "629e7f40bae6baca3b05682fd9d48d4cdf9a16f1c11f42918622b21c60c46be4",
+  "lowering.json": "2fc3d08cd26a81d4abc7888fdd8a8b47c77bfa64ea407a68b2e78ec5168676fd",
+  "lowering/README.md": "fa441f601047e2c93c60d0d6cd2b5b08a23e11f803120131cb4a117f19051f62",
   "lowering/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "lowering/emit.py": "000b343e903b1884ecb6eefe1b8012c9ed0198c04e2fd99a260d70235cc252b3",
+  "lowering/emit.py": "4f36b8dc58a617781b640276a82866f44bd555fe62ee53734ee4bf5de573ae90",
   "lowering/mir.py": "8295af5de96cb404def463fb20ce6a7cf8326d9843ae13b84b0efecf75f0ba18",
   "lowering/ops.py": "68791ee323190e8d2db55b88616ceca579d2401d5a5ba1e770c4fbeec5fde5f0",
   "lowering/shapes.py": "a239a0a7189b98799a335d0cca107026411c954619d4e513327fc5953f75367d",
   "lowering/softfloat.py": "da8b5935457b65db32e6ebb3457585e0363ae9fab5614f1f08ec737c5ae0c1ec",
-  "lowering/std.py": "a5bcce6ce5348258c50b4ed74d6efeab01a8430caffa1629ffd04c41fabd7fc2",
+  "lowering/std.py": "c3595bdcd78deb094446b92272e0826fe646d8784fc2daf856c46793d12f5785",
   "lowering/stub_build.rs": "852e027ff074ba039a526b2d5a5778477610072e5d0d630f84f1f4dac439a317",
   "lowering/stub_wrapper.sh": "eae9e502b2940eef805422867448a8b4599bf90d3f0367f603516334ad7f8c09",
-  "lowering/typedefs.py": "6ec63a1ec95a046070a5cf5d2b9c609c5b0caa29400c775bc141301f9524a4d1",
+  "lowering/typedefs.py": "db25ffbb27d78f4ffe9157db2ac624b8d619adc9f99f0ca6930f1a7870de5faa",
   "out/backtracking__sudoku__impl_sudoku_28__find_empty_cell.crust": "f590e1f066bab4336169437852e914ecc11103a2675e6c928db76292a3217177",
   "out/backtracking__sudoku__impl_sudoku_28__is_value_valid.crust": "0348c05c5fa4bcd0f32e6221c6461489b95011e28fb7fe2995ec3ec5217f3a95",
   "out/backtracking__sudoku__impl_sudoku_28__new.crust": "9f6f1b6be2b0bdafcd65aaf313e33980dae778bc47b25af3b2162c1fd286f6a0",
@@ -201,6 +201,16 @@
   "out/geometry__point__impl_point_9__new.crust": "d7ab5b1d763e980c283153694c8763a7c04d1a225f73414bede0b3db1632663c",
   "out/geometry__polygon_points__cross.crust": "9d0347b3d55f3432006b191193252d92b3ce6fd3bd55d3095e6be99822d87283",
   "out/geometry__polygon_points__gcd.crust": "5c5e1dc53168d2c8a7912e8e873bc25c9f5cb1682d5ada51edab668c48f8ac2e",
+  "out/geometry__segment__impl_segment_10__colinear_point_on_segment.crust": "5f7c92a2156da99ddb8fd7b4328531dc466f600e995414ba866c161e2c23853a",
+  "out/geometry__segment__impl_segment_10__compute_y_at_x.crust": "79b273a0fa18d18a82b5b152c628a01a847e20a9dbd7dcfd93f5522203bf340c",
+  "out/geometry__segment__impl_segment_10__direction.crust": "5f1923162fe3cba3861415fd932331a9a4eb0c540a69b88ea84d1987a5420357",
+  "out/geometry__segment__impl_segment_10__from_points.crust": "4ba547a72dc43fbc96420eae79e564a352bbd15d38c6c0d6e0460cf19d2c86ae",
+  "out/geometry__segment__impl_segment_10__get_line_equation.crust": "b762b7d50d484ecc072fd17d9e7d993f52434646f15ba10324782e84da7334f6",
+  "out/geometry__segment__impl_segment_10__intersects.crust": "b1eae599e80ec49d83b97773ac642477fe922a314abf7f7f86c6ea158855d795",
+  "out/geometry__segment__impl_segment_10__is_colinear.crust": "bfa9b7043fa9021466817aae91aee623ab187139e2d6e8289e21aec57bd994a5",
+  "out/geometry__segment__impl_segment_10__is_vertical.crust": "bfacb6d8dbbae043d395f40762dd19467e0a0e985957b3a2859bdce2d4150e02",
+  "out/geometry__segment__impl_segment_10__new.crust": "ad193e74c88584c834ceaa87ca50ed5d9ed7ca4df311cd725ba2ecf12b1e0473",
+  "out/geometry__segment__impl_segment_10__on_segment.crust": "14407c31ed7a11940a93608c5f39ec85cc13a639df76b63843e908d3def09af7",
   "out/graph__ant_colony_optimization__impl_ant_colony_optimization_27__distance_to.crust": "55436832deda3f35c1e546bd010cab5ea221d8b293e1313405b5c8a7c772d2d3",
   "out/graph__breadth_first_search__impl_breadth_first_search_68__from.crust": "9ab4b2b0cb825272e58f6395fe8aa318b3938a0cf168fbb15322cd389d87804e",
   "out/graph__breadth_first_search__impl_breadth_first_search_74__value.crust": "5c1ccb7c890dea8c892ef1fbf5b7307e39d869fa318a70eb1390ba114d61b5dd",
@@ -298,12 +308,17 @@
   "proofs/Proofs.lean": "7294e98d03efa37e3dfe9a0ce9b8a2152928624f887a3cca132e71e5ed91b55e",
   "proofs/prove.py": "a81ebec9e05288f79bf22f7c04badb87268b91fddbe87a891d2fa6ab3edffe93",
   "tests/fixtures/src/accept.rs": "4af0a026a61c8477f45bd4e72fdbc7dbf09be49732a586f22d0d45709f944e4c",
-  "tests/fixtures/src/accept_more.rs": "ca88b729162ceea7df3363a84c2185f80f446b411145be4ada93e42394728fce",
-  "tests/fixtures/src/lib.rs": "e1b2fa4a859d02daf62f32b525129a91619f5c5a18e4a90c4d396623aa5a10ec",
-  "tests/fixtures/src/refuse.rs": "082848bb6cf3dec4d18afa0e3b00eaa77fec6ed8346d4fbf11796c2fef8d211e",
-  "tests/oracle.py": "6d39d6969b67e2796f053b0c19aee8ad949804a7ea86a659e3d618c17817887e",
+  "tests/fixtures/src/accept_geo/mod.rs": "d04143eea3b9ecd1c06a93e8da87c0c339461969d35eb6c4f8ad380ce118d98c",
+  "tests/fixtures/src/accept_geo/seg.rs": "4072e5c3df48bdd9ce6e42b814b9424cedea067eb1f863f95d041698e70af3b6",
+  "tests/fixtures/src/accept_geo/spot.rs": "62cbedcb291e62b51c420d1ad46ba324442faaa5bfb7a5e2cd57ff9248394a30",
+  "tests/fixtures/src/accept_hard.rs": "684a41d2186777db936c5f75bfdcb5bd62e53c1c4bdc7c586b5fb21496a17fb6",
+  "tests/fixtures/src/accept_more.rs": "cc48fc4ef46d99d9cf22a1a9dfbf972f06a565b28bb174d5a1bce7029edf74a7",
+  "tests/fixtures/src/lib.rs": "21eb4d556102a70fb16421139c8f1b07ccb05c3452b75b2097a4b25975fd3fd0",
+  "tests/fixtures/src/refuse.rs": "3be2c41ec0603fb0a2cd10b8adea3cbd925883490fa5ad0ea6cdfd857d962cd9",
+  "tests/oracle.py": "f721eef4bf1b02e47d3a066de0268971ca32b495af73cf98e4f3d779479561ab",
+  "tests/random_programs.py": "13e7edad8521f1bf0e29d5e4a6e053606bc88d11bee5f1e518225f278ef88101",
   "tests/test_helpers.py": "bab7cefb3200c18b26e1976dc090452bd186f680046d6bcc2ba6b1334588ffe0",
-  "tests/test_lowering.py": "25c094e60753c4e0e21b9982cc4ba0feb00cddd91c584741ce696326f78b9c40",
+  "tests/test_lowering.py": "4011b80e0f025aa94ef04cf918d176aa63132c129e23c59e0248157466be5c60",
   "tests/test_verify.py": "db6e816c151329044cac4eeaa24f330ea7ed5a5b814333da1796ac42deeff872",
   "verify.py": "6f0b6bd83a8be9a92ebaed4745821113f5d5164c05c8d1b23a504c9c98a054fc"
  },
@@ -340,7 +355,7 @@
  "wrong_translations": {
   "caught": 11,
   "made_by_hand": 11,
-  "random_edits": 823,
-  "random_edits_caught": 691
+  "random_edits": 844,
+  "random_edits_caught": 707
  }
 }

@@ -46,7 +46,7 @@ pub mod ca01_codec {
         fn enc(&self, o: &mut String) { for x in self { x.enc(o) } } fn zero(o: &mut String) { for _ in 0..N { T::zero(o) } } }
     impl<T: Leaf> Leaf for Option<T> { fn dec(i: &mut It) -> Self { let t = bool::dec(i); let v = T::dec(i); if t { Some(v) } else { None } }
         fn enc(&self, o: &mut String) { self.is_some().enc(o); match self { Some(v) => v.enc(o), None => T::zero(o) } } fn zero(o: &mut String) { o.push_str(" 0"); T::zero(o) } }
-    impl<T: Leaf, E: Leaf> Leaf for Result<T, E> { fn dec(_: &mut It) -> Self { unreachable!() }
+    impl<T: Leaf, E: Leaf> Leaf for Result<T, E> { fn dec(i: &mut It) -> Self { let e = bool::dec(i); let (v, x) = (T::dec(i), E::dec(i)); if e { Err(x) } else { Ok(v) } }
         fn enc(&self, o: &mut String) { self.is_err().enc(o); match self { Ok(v) => { v.enc(o); E::zero(o) } Err(e) => { T::zero(o); e.enc(o) } } }
         fn zero(o: &mut String) { o.push_str(" 0"); T::zero(o); E::zero(o) } }
     impl Leaf for std::cmp::Ordering { fn dec(i: &mut It) -> Self { [Self::Less, Self::Equal, Self::Greater][u64::dec(i) as usize] }
@@ -104,14 +104,14 @@ def type_impl(name, shape):
     """Leaf codec for a crate type; placed in its own module so private fields are visible."""
     short = name.rsplit("::", 1)[-1]
     if "enum" in shape:
-        tag, enc, plain = [], [], True
+        tag, enc, read, arms = [], [], [], []
         for i, v in enumerate(shape["enum"]):
             names = v.get("names", [])
-            plain = plain and not names
             tag.append(f"Self::{v['variant']} {{ .. }} => {i}u64,")
             enc += [f"match self {{ Self::{v['variant']} {{ {n}: f, .. }} => f.enc(o), _ => o.push_str(\" 0\") }}" for n in names]
-        arms = " ".join(f"{i} => Self::{v['variant']}," for i, v in enumerate(shape["enum"])) if plain else ""
-        dec = f"match u64::dec(i) {{ {arms} _ => unreachable!() }}"
+            read += [f"let p{i}_{n} = crate::ca01_codec::Leaf::dec(i);" for n in names]
+            arms.append(f"{i} => Self::{v['variant']} {{ {', '.join(f'{n}: p{i}_{n}' for n in names)} }},")
+        dec = f"let tag = u64::dec(i); {' '.join(read)} match tag {{ {' '.join(arms)} _ => unreachable!() }}"
         enc = [f"(match self {{ {' '.join(tag)} }}).enc(o);"] + enc
     else:
         fs = shape.get("fields", [])

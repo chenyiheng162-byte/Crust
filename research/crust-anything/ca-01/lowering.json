@@ -1,9 +1,9 @@
 {
  "counts": {
   "active_bodies": 1337,
-  "blocked": 1151,
+  "blocked": 1141,
   "blocked_by_reason": {
-   "aggregate_type": 6,
+   "aggregate_type": 11,
    "array_too_large": 11,
    "bigint": 16,
    "closure": 1,
@@ -15,7 +15,7 @@
    "float_signed_zero_choice": 2,
    "float_unspecified_precision": 16,
    "fmt": 10,
-   "generic": 428,
+   "generic": 405,
    "heap_pointer": 32,
    "iterator_adapter": 1,
    "macro_expansion": 10,
@@ -24,32 +24,32 @@
    "output_too_large": 2,
    "slice": 83,
    "string": 157,
-   "vec": 243
+   "vec": 251
   },
-  "generated": 186,
+  "generated": 196,
   "generated_by_transform": {
-   "aggregates_flattened": 53,
+   "aggregates_flattened": 62,
    "bitwise_helpers": 29,
    "checked_narrow_arithmetic": 9,
    "dynamic_index": 3,
    "integer_pow": 4,
-   "join_to_function": 30,
-   "local_calls": 55,
+   "join_to_function": 32,
+   "local_calls": 62,
    "loop_to_recursion": 47,
    "mut_param_as_result": 15,
-   "mutation_to_fresh_bindings": 89,
-   "panic_to_trap": 83,
-   "param_range_check": 98,
+   "mutation_to_fresh_bindings": 94,
+   "panic_to_trap": 86,
+   "param_range_check": 108,
    "range_fold": 2,
    "range_iterator": 20,
-   "result_split_into_scalars": 59,
+   "result_split_into_scalars": 62,
    "shift_as_power_of_two": 3,
    "signed_twos_complement": 33,
-   "soft_float_f64": 49,
+   "soft_float_f64": 57,
    "u128_two_limbs": 17,
    "wrapping_arithmetic": 50
   },
-  "type_checked": 186
+  "type_checked": 196
  },
  "encoding": {
   "128_bit": "two u64 scalars, high limb first",
@@ -775,9 +775,9 @@
    "status": "blocked"
   },
   {
-   "detail": "data_structures::veb_tree::VebTreeIter",
+   "detail": "data_structures::veb_tree::VebTreeIter: lifetime parameter",
    "id": "<data_structures::veb_tree::VebTreeIter<'_> as std::iter::Iterator>::next@src/data_structures/veb_tree.rs:227:c3c6a8aad47a",
-   "reason": "generic",
+   "reason": "aggregate_type",
    "status": "blocked"
   },
   {
@@ -1669,9 +1669,9 @@
    "status": "blocked"
   },
   {
-   "detail": "math::random::IterMut",
+   "detail": "math::random::IterMut: lifetime parameter",
    "id": "<math::random::IterMut<'_> as std::iter::Iterator>::next@src/math/random.rs:112:a882e81260b5",
-   "reason": "generic",
+   "reason": "aggregate_type",
    "status": "blocked"
   },
   {
@@ -10720,9 +10720,9 @@
    "status": "blocked"
   },
   {
-   "detail": "data_structures::veb_tree::VebTreeIter",
+   "detail": "data_structures::veb_tree::VebTreeIter: lifetime parameter",
    "id": "data_structures::veb_tree::VebTree::iter@src/data_structures/veb_tree.rs:61:31c8efce63dc",
-   "reason": "generic",
+   "reason": "aggregate_type",
    "status": "blocked"
   },
   {
@@ -10768,9 +10768,9 @@
    "status": "blocked"
   },
   {
-   "detail": "data_structures::veb_tree::VebTreeIter",
+   "detail": "data_structures::veb_tree::VebTreeIter: lifetime parameter",
    "id": "data_structures::veb_tree::VebTreeIter::<'a>::new@src/data_structures/veb_tree.rs:218:565dcbf58d08",
-   "reason": "generic",
+   "reason": "aggregate_type",
    "status": "blocked"
   },
   {
@@ -13335,64 +13335,1149 @@
    "status": "blocked"
   },
   {
-   "detail": "Point",
+   "crust_functions": 29,
+   "deps": [
+    "geometry::segment::Segment::compute_y_at_x@src/geometry/segment.rs:41:3dd4771d90a3",
+    "geometry::segment::Segment::get_line_equation@src/geometry/segment.rs:33:b474eb2b8ff0",
+    "geometry::segment::Segment::is_colinear@src/geometry/segment.rs:46:e0aa583590aa",
+    "geometry::segment::Segment::is_vertical@src/geometry/segment.rs:28:2fc85fe6a826"
+   ],
    "id": "geometry::segment::Segment::colinear_point_on_segment@src/geometry/segment.rs:55:237a1bbfd26f",
-   "reason": "generic",
-   "status": "blocked"
+   "interface": {
+    "mut_results": [],
+    "params": [
+     {
+      "crust": [
+       "self_1",
+       "self_2",
+       "self_3",
+       "self_4"
+      ],
+      "mutable_reference": false,
+      "name": "self",
+      "rust_type": "&geometry::segment::Segment",
+      "shape": {
+       "fields": [
+        "a",
+        "b"
+       ],
+       "name": "geometry::segment::Segment",
+       "struct": [
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        },
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "crust": [
+       "p_5",
+       "p_6"
+      ],
+      "mutable_reference": false,
+      "name": "p",
+      "rust_type": "&geometry::point::Point",
+      "shape": {
+       "fields": [
+        "x",
+        "y"
+       ],
+       "name": "geometry::point::Point",
+       "struct": [
+        {
+         "scalar": "f64"
+        },
+        {
+         "scalar": "f64"
+        }
+       ]
+      }
+     }
+    ],
+    "results": [
+     {
+      "fn": "geometry__segment__impl_segment_10__colinear_point_on_segment",
+      "type": "bool"
+     }
+    ],
+    "return": {
+     "leaves": 1,
+     "rust_type": "bool",
+     "shape": {
+      "scalar": "bool"
+     }
+    },
+    "unit_result": false
+   },
+   "inventory_generic": false,
+   "status": "generated",
+   "target": "out/geometry__segment__impl_segment_10__colinear_point_on_segment.crust",
+   "target_sha256": "5f7c92a2156da99ddb8fd7b4328531dc466f600e995414ba866c161e2c23853a",
+   "transforms": [
+    "aggregates_flattened",
+    "join_to_function",
+    "local_calls",
+    "mutation_to_fresh_bindings",
+    "panic_to_trap",
+    "param_range_check",
+    "soft_float_f64"
+   ],
+   "type_checked": true
   },
   {
-   "detail": "Point",
+   "crust_functions": 21,
+   "deps": [
+    "geometry::segment::Segment::get_line_equation@src/geometry/segment.rs:33:b474eb2b8ff0"
+   ],
    "id": "geometry::segment::Segment::compute_y_at_x@src/geometry/segment.rs:41:3dd4771d90a3",
-   "reason": "generic",
-   "status": "blocked"
+   "interface": {
+    "mut_results": [],
+    "params": [
+     {
+      "crust": [
+       "self_1",
+       "self_2",
+       "self_3",
+       "self_4"
+      ],
+      "mutable_reference": false,
+      "name": "self",
+      "rust_type": "&geometry::segment::Segment",
+      "shape": {
+       "fields": [
+        "a",
+        "b"
+       ],
+       "name": "geometry::segment::Segment",
+       "struct": [
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        },
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "crust": [
+       "x_5"
+      ],
+      "mutable_reference": false,
+      "name": "x",
+      "rust_type": "f64",
+      "shape": {
+       "scalar": "f64"
+      }
+     }
+    ],
+    "results": [
+     {
+      "fn": "geometry__segment__impl_segment_10__compute_y_at_x",
+      "type": "u64"
+     }
+    ],
+    "return": {
+     "leaves": 1,
+     "rust_type": "f64",
+     "shape": {
+      "scalar": "f64"
+     }
+    },
+    "unit_result": false
+   },
+   "inventory_generic": false,
+   "status": "generated",
+   "target": "out/geometry__segment__impl_segment_10__compute_y_at_x.crust",
+   "target_sha256": "79b273a0fa18d18a82b5b152c628a01a847e20a9dbd7dcfd93f5522203bf340c",
+   "transforms": [
+    "aggregates_flattened",
+    "local_calls",
+    "mutation_to_fresh_bindings",
+    "param_range_check",
+    "soft_float_f64"
+   ],
+   "type_checked": true
   },
   {
-   "detail": "Point",
+   "crust_functions": 21,
+   "deps": [
+    "geometry::point::Point::cross_prod@src/geometry/point.rs:21:020030877643",
+    "geometry::point::Point::new@src/geometry/point.rs:10:b200edeffaeb"
+   ],
    "id": "geometry::segment::Segment::direction@src/geometry/segment.rs:22:91462bce9b10",
-   "reason": "generic",
-   "status": "blocked"
+   "interface": {
+    "mut_results": [],
+    "params": [
+     {
+      "crust": [
+       "self_1",
+       "self_2",
+       "self_3",
+       "self_4"
+      ],
+      "mutable_reference": false,
+      "name": "self",
+      "rust_type": "&geometry::segment::Segment",
+      "shape": {
+       "fields": [
+        "a",
+        "b"
+       ],
+       "name": "geometry::segment::Segment",
+       "struct": [
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        },
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "crust": [
+       "p_5",
+       "p_6"
+      ],
+      "mutable_reference": false,
+      "name": "p",
+      "rust_type": "&geometry::point::Point",
+      "shape": {
+       "fields": [
+        "x",
+        "y"
+       ],
+       "name": "geometry::point::Point",
+       "struct": [
+        {
+         "scalar": "f64"
+        },
+        {
+         "scalar": "f64"
+        }
+       ]
+      }
+     }
+    ],
+    "results": [
+     {
+      "fn": "geometry__segment__impl_segment_10__direction",
+      "type": "u64"
+     }
+    ],
+    "return": {
+     "leaves": 1,
+     "rust_type": "f64",
+     "shape": {
+      "scalar": "f64"
+     }
+    },
+    "unit_result": false
+   },
+   "inventory_generic": false,
+   "status": "generated",
+   "target": "out/geometry__segment__impl_segment_10__direction.crust",
+   "target_sha256": "5f1923162fe3cba3861415fd932331a9a4eb0c540a69b88ea84d1987a5420357",
+   "transforms": [
+    "aggregates_flattened",
+    "local_calls",
+    "mutation_to_fresh_bindings",
+    "param_range_check",
+    "soft_float_f64"
+   ],
+   "type_checked": true
   },
   {
-   "detail": "Point",
+   "crust_functions": 4,
+   "deps": [],
    "id": "geometry::segment::Segment::from_points@src/geometry/segment.rs:18:d41464a9c520",
-   "reason": "generic",
-   "status": "blocked"
+   "interface": {
+    "mut_results": [],
+    "params": [
+     {
+      "crust": [
+       "a_1",
+       "a_2"
+      ],
+      "mutable_reference": false,
+      "name": "a",
+      "rust_type": "geometry::point::Point",
+      "shape": {
+       "fields": [
+        "x",
+        "y"
+       ],
+       "name": "geometry::point::Point",
+       "struct": [
+        {
+         "scalar": "f64"
+        },
+        {
+         "scalar": "f64"
+        }
+       ]
+      }
+     },
+     {
+      "crust": [
+       "b_3",
+       "b_4"
+      ],
+      "mutable_reference": false,
+      "name": "b",
+      "rust_type": "geometry::point::Point",
+      "shape": {
+       "fields": [
+        "x",
+        "y"
+       ],
+       "name": "geometry::point::Point",
+       "struct": [
+        {
+         "scalar": "f64"
+        },
+        {
+         "scalar": "f64"
+        }
+       ]
+      }
+     }
+    ],
+    "results": [
+     {
+      "fn": "geometry__segment__impl_segment_10__from_points__r0",
+      "type": "u64"
+     },
+     {
+      "fn": "geometry__segment__impl_segment_10__from_points__r1",
+      "type": "u64"
+     },
+     {
+      "fn": "geometry__segment__impl_segment_10__from_points__r2",
+      "type": "u64"
+     },
+     {
+      "fn": "geometry__segment__impl_segment_10__from_points__r3",
+      "type": "u64"
+     }
+    ],
+    "return": {
+     "leaves": 4,
+     "rust_type": "geometry::segment::Segment",
+     "shape": {
+      "fields": [
+       "a",
+       "b"
+      ],
+      "name": "geometry::segment::Segment",
+      "struct": [
+       {
+        "fields": [
+         "x",
+         "y"
+        ],
+        "name": "geometry::point::Point",
+        "struct": [
+         {
+          "scalar": "f64"
+         },
+         {
+          "scalar": "f64"
+         }
+        ]
+       },
+       {
+        "fields": [
+         "x",
+         "y"
+        ],
+        "name": "geometry::point::Point",
+        "struct": [
+         {
+          "scalar": "f64"
+         },
+         {
+          "scalar": "f64"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "unit_result": false
+   },
+   "inventory_generic": false,
+   "status": "generated",
+   "target": "out/geometry__segment__impl_segment_10__from_points.crust",
+   "target_sha256": "4ba547a72dc43fbc96420eae79e564a352bbd15d38c6c0d6e0460cf19d2c86ae",
+   "transforms": [
+    "aggregates_flattened",
+    "param_range_check",
+    "result_split_into_scalars"
+   ],
+   "type_checked": true
   },
   {
-   "detail": "Point",
+   "crust_functions": 20,
+   "deps": [],
    "id": "geometry::segment::Segment::get_line_equation@src/geometry/segment.rs:33:b474eb2b8ff0",
-   "reason": "generic",
-   "status": "blocked"
+   "interface": {
+    "mut_results": [],
+    "params": [
+     {
+      "crust": [
+       "self_1",
+       "self_2",
+       "self_3",
+       "self_4"
+      ],
+      "mutable_reference": false,
+      "name": "self",
+      "rust_type": "&geometry::segment::Segment",
+      "shape": {
+       "fields": [
+        "a",
+        "b"
+       ],
+       "name": "geometry::segment::Segment",
+       "struct": [
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        },
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "results": [
+     {
+      "fn": "geometry__segment__impl_segment_10__get_line_equation__r0",
+      "type": "u64"
+     },
+     {
+      "fn": "geometry__segment__impl_segment_10__get_line_equation__r1",
+      "type": "u64"
+     }
+    ],
+    "return": {
+     "leaves": 2,
+     "rust_type": "(f64, f64)",
+     "shape": {
+      "name": "(f64, f64)",
+      "tuple": [
+       {
+        "scalar": "f64"
+       },
+       {
+        "scalar": "f64"
+       }
+      ]
+     }
+    },
+    "unit_result": false
+   },
+   "inventory_generic": false,
+   "status": "generated",
+   "target": "out/geometry__segment__impl_segment_10__get_line_equation.crust",
+   "target_sha256": "b762b7d50d484ecc072fd17d9e7d993f52434646f15ba10324782e84da7334f6",
+   "transforms": [
+    "aggregates_flattened",
+    "mutation_to_fresh_bindings",
+    "param_range_check",
+    "result_split_into_scalars",
+    "soft_float_f64"
+   ],
+   "type_checked": true
   },
   {
-   "detail": "Point",
+   "crust_functions": 43,
+   "deps": [
+    "geometry::point::Point::cross_prod@src/geometry/point.rs:21:020030877643",
+    "geometry::point::Point::new@src/geometry/point.rs:10:b200edeffaeb",
+    "geometry::segment::Segment::colinear_point_on_segment@src/geometry/segment.rs:55:237a1bbfd26f",
+    "geometry::segment::Segment::compute_y_at_x@src/geometry/segment.rs:41:3dd4771d90a3",
+    "geometry::segment::Segment::direction@src/geometry/segment.rs:22:91462bce9b10",
+    "geometry::segment::Segment::get_line_equation@src/geometry/segment.rs:33:b474eb2b8ff0",
+    "geometry::segment::Segment::is_colinear@src/geometry/segment.rs:46:e0aa583590aa",
+    "geometry::segment::Segment::is_vertical@src/geometry/segment.rs:28:2fc85fe6a826"
+   ],
    "id": "geometry::segment::Segment::intersects@src/geometry/segment.rs:78:71fd2595eeae",
-   "reason": "generic",
-   "status": "blocked"
+   "interface": {
+    "mut_results": [],
+    "params": [
+     {
+      "crust": [
+       "self_1",
+       "self_2",
+       "self_3",
+       "self_4"
+      ],
+      "mutable_reference": false,
+      "name": "self",
+      "rust_type": "&geometry::segment::Segment",
+      "shape": {
+       "fields": [
+        "a",
+        "b"
+       ],
+       "name": "geometry::segment::Segment",
+       "struct": [
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        },
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "crust": [
+       "other_5",
+       "other_6",
+       "other_7",
+       "other_8"
+      ],
+      "mutable_reference": false,
+      "name": "other",
+      "rust_type": "&geometry::segment::Segment",
+      "shape": {
+       "fields": [
+        "a",
+        "b"
+       ],
+       "name": "geometry::segment::Segment",
+       "struct": [
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        },
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "results": [
+     {
+      "fn": "geometry__segment__impl_segment_10__intersects",
+      "type": "bool"
+     }
+    ],
+    "return": {
+     "leaves": 1,
+     "rust_type": "bool",
+     "shape": {
+      "scalar": "bool"
+     }
+    },
+    "unit_result": false
+   },
+   "inventory_generic": false,
+   "status": "generated",
+   "target": "out/geometry__segment__impl_segment_10__intersects.crust",
+   "target_sha256": "b1eae599e80ec49d83b97773ac642477fe922a314abf7f7f86c6ea158855d795",
+   "transforms": [
+    "aggregates_flattened",
+    "join_to_function",
+    "local_calls",
+    "mutation_to_fresh_bindings",
+    "panic_to_trap",
+    "param_range_check",
+    "soft_float_f64"
+   ],
+   "type_checked": true
   },
   {
-   "detail": "Point",
+   "crust_functions": 25,
+   "deps": [
+    "geometry::segment::Segment::compute_y_at_x@src/geometry/segment.rs:41:3dd4771d90a3",
+    "geometry::segment::Segment::get_line_equation@src/geometry/segment.rs:33:b474eb2b8ff0",
+    "geometry::segment::Segment::is_vertical@src/geometry/segment.rs:28:2fc85fe6a826"
+   ],
    "id": "geometry::segment::Segment::is_colinear@src/geometry/segment.rs:46:e0aa583590aa",
-   "reason": "generic",
-   "status": "blocked"
+   "interface": {
+    "mut_results": [],
+    "params": [
+     {
+      "crust": [
+       "self_1",
+       "self_2",
+       "self_3",
+       "self_4"
+      ],
+      "mutable_reference": false,
+      "name": "self",
+      "rust_type": "&geometry::segment::Segment",
+      "shape": {
+       "fields": [
+        "a",
+        "b"
+       ],
+       "name": "geometry::segment::Segment",
+       "struct": [
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        },
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "crust": [
+       "p_5",
+       "p_6"
+      ],
+      "mutable_reference": false,
+      "name": "p",
+      "rust_type": "&geometry::point::Point",
+      "shape": {
+       "fields": [
+        "x",
+        "y"
+       ],
+       "name": "geometry::point::Point",
+       "struct": [
+        {
+         "scalar": "f64"
+        },
+        {
+         "scalar": "f64"
+        }
+       ]
+      }
+     }
+    ],
+    "results": [
+     {
+      "fn": "geometry__segment__impl_segment_10__is_colinear",
+      "type": "bool"
+     }
+    ],
+    "return": {
+     "leaves": 1,
+     "rust_type": "bool",
+     "shape": {
+      "scalar": "bool"
+     }
+    },
+    "unit_result": false
+   },
+   "inventory_generic": false,
+   "status": "generated",
+   "target": "out/geometry__segment__impl_segment_10__is_colinear.crust",
+   "target_sha256": "bfa9b7043fa9021466817aae91aee623ab187139e2d6e8289e21aec57bd994a5",
+   "transforms": [
+    "aggregates_flattened",
+    "local_calls",
+    "param_range_check",
+    "soft_float_f64"
+   ],
+   "type_checked": true
   },
   {
-   "detail": "Point",
+   "crust_functions": 3,
+   "deps": [],
    "id": "geometry::segment::Segment::is_vertical@src/geometry/segment.rs:28:2fc85fe6a826",
-   "reason": "generic",
-   "status": "blocked"
+   "interface": {
+    "mut_results": [],
+    "params": [
+     {
+      "crust": [
+       "self_1",
+       "self_2",
+       "self_3",
+       "self_4"
+      ],
+      "mutable_reference": false,
+      "name": "self",
+      "rust_type": "&geometry::segment::Segment",
+      "shape": {
+       "fields": [
+        "a",
+        "b"
+       ],
+       "name": "geometry::segment::Segment",
+       "struct": [
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        },
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "results": [
+     {
+      "fn": "geometry__segment__impl_segment_10__is_vertical",
+      "type": "bool"
+     }
+    ],
+    "return": {
+     "leaves": 1,
+     "rust_type": "bool",
+     "shape": {
+      "scalar": "bool"
+     }
+    },
+    "unit_result": false
+   },
+   "inventory_generic": false,
+   "status": "generated",
+   "target": "out/geometry__segment__impl_segment_10__is_vertical.crust",
+   "target_sha256": "bfacb6d8dbbae043d395f40762dd19467e0a0e985957b3a2859bdce2d4150e02",
+   "transforms": [
+    "aggregates_flattened",
+    "param_range_check",
+    "soft_float_f64"
+   ],
+   "type_checked": true
   },
   {
-   "detail": "Point",
+   "crust_functions": 6,
+   "deps": [
+    "geometry::point::Point::new@src/geometry/point.rs:10:b200edeffaeb"
+   ],
    "id": "geometry::segment::Segment::new@src/geometry/segment.rs:11:b55ea5a3b42a",
-   "reason": "generic",
-   "status": "blocked"
+   "interface": {
+    "mut_results": [],
+    "params": [
+     {
+      "crust": [
+       "x1_1"
+      ],
+      "mutable_reference": false,
+      "name": "x1",
+      "rust_type": "f64",
+      "shape": {
+       "scalar": "f64"
+      }
+     },
+     {
+      "crust": [
+       "y1_2"
+      ],
+      "mutable_reference": false,
+      "name": "y1",
+      "rust_type": "f64",
+      "shape": {
+       "scalar": "f64"
+      }
+     },
+     {
+      "crust": [
+       "x2_3"
+      ],
+      "mutable_reference": false,
+      "name": "x2",
+      "rust_type": "f64",
+      "shape": {
+       "scalar": "f64"
+      }
+     },
+     {
+      "crust": [
+       "y2_4"
+      ],
+      "mutable_reference": false,
+      "name": "y2",
+      "rust_type": "f64",
+      "shape": {
+       "scalar": "f64"
+      }
+     }
+    ],
+    "results": [
+     {
+      "fn": "geometry__segment__impl_segment_10__new__r0",
+      "type": "u64"
+     },
+     {
+      "fn": "geometry__segment__impl_segment_10__new__r1",
+      "type": "u64"
+     },
+     {
+      "fn": "geometry__segment__impl_segment_10__new__r2",
+      "type": "u64"
+     },
+     {
+      "fn": "geometry__segment__impl_segment_10__new__r3",
+      "type": "u64"
+     }
+    ],
+    "return": {
+     "leaves": 4,
+     "rust_type": "geometry::segment::Segment",
+     "shape": {
+      "fields": [
+       "a",
+       "b"
+      ],
+      "name": "geometry::segment::Segment",
+      "struct": [
+       {
+        "fields": [
+         "x",
+         "y"
+        ],
+        "name": "geometry::point::Point",
+        "struct": [
+         {
+          "scalar": "f64"
+         },
+         {
+          "scalar": "f64"
+         }
+        ]
+       },
+       {
+        "fields": [
+         "x",
+         "y"
+        ],
+        "name": "geometry::point::Point",
+        "struct": [
+         {
+          "scalar": "f64"
+         },
+         {
+          "scalar": "f64"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "unit_result": false
+   },
+   "inventory_generic": false,
+   "status": "generated",
+   "target": "out/geometry__segment__impl_segment_10__new.crust",
+   "target_sha256": "ad193e74c88584c834ceaa87ca50ed5d9ed7ca4df311cd725ba2ecf12b1e0473",
+   "transforms": [
+    "local_calls",
+    "param_range_check",
+    "result_split_into_scalars"
+   ],
+   "type_checked": true
   },
   {
-   "detail": "Point",
+   "crust_functions": 30,
+   "deps": [
+    "geometry::segment::Segment::colinear_point_on_segment@src/geometry/segment.rs:55:237a1bbfd26f",
+    "geometry::segment::Segment::compute_y_at_x@src/geometry/segment.rs:41:3dd4771d90a3",
+    "geometry::segment::Segment::get_line_equation@src/geometry/segment.rs:33:b474eb2b8ff0",
+    "geometry::segment::Segment::is_colinear@src/geometry/segment.rs:46:e0aa583590aa",
+    "geometry::segment::Segment::is_vertical@src/geometry/segment.rs:28:2fc85fe6a826"
+   ],
    "id": "geometry::segment::Segment::on_segment@src/geometry/segment.rs:71:3e676af96a49",
-   "reason": "generic",
-   "status": "blocked"
+   "interface": {
+    "mut_results": [],
+    "params": [
+     {
+      "crust": [
+       "self_1",
+       "self_2",
+       "self_3",
+       "self_4"
+      ],
+      "mutable_reference": false,
+      "name": "self",
+      "rust_type": "&geometry::segment::Segment",
+      "shape": {
+       "fields": [
+        "a",
+        "b"
+       ],
+       "name": "geometry::segment::Segment",
+       "struct": [
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        },
+        {
+         "fields": [
+          "x",
+          "y"
+         ],
+         "name": "geometry::point::Point",
+         "struct": [
+          {
+           "scalar": "f64"
+          },
+          {
+           "scalar": "f64"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "crust": [
+       "p_5",
+       "p_6"
+      ],
+      "mutable_reference": false,
+      "name": "p",
+      "rust_type": "&geometry::point::Point",
+      "shape": {
+       "fields": [
+        "x",
+        "y"
+       ],
+       "name": "geometry::point::Point",
+       "struct": [
+        {
+         "scalar": "f64"
+        },
+        {
+         "scalar": "f64"
+        }
+       ]
+      }
+     }
+    ],
+    "results": [
+     {
+      "fn": "geometry__segment__impl_segment_10__on_segment",
+      "type": "bool"
+     }
+    ],
+    "return": {
+     "leaves": 1,
+     "rust_type": "bool",
+     "shape": {
+      "scalar": "bool"
+     }
+    },
+    "unit_result": false
+   },
+   "inventory_generic": false,
+   "status": "generated",
+   "target": "out/geometry__segment__impl_segment_10__on_segment.crust",
+   "target_sha256": "14407c31ed7a11940a93608c5f39ec85cc13a639df76b63843e908d3def09af7",
+   "transforms": [
+    "aggregates_flattened",
+    "local_calls",
+    "panic_to_trap",
+    "param_range_check",
+    "soft_float_f64"
+   ],
+   "type_checked": true
   },
   {
    "detail": "Vec<graph::ant_colony_optimization::City>",
@@ -13538,51 +14623,51 @@
    "status": "blocked"
   },
   {
-   "detail": "Graph",
+   "detail": "Vec<Vec<usize>>",
    "id": "graph::bipartite_matching::BipartiteMatching::add_edge@src/graph/bipartite_matching.rs:27:b75b07004567",
-   "reason": "generic",
+   "reason": "vec",
    "status": "blocked"
   },
   {
-   "detail": "Graph",
+   "detail": "Vec<Vec<usize>>",
    "id": "graph::bipartite_matching::BipartiteMatching::bfs@src/graph/bipartite_matching.rs:61:c5824f670657",
-   "reason": "generic",
+   "reason": "vec",
    "status": "blocked"
   },
   {
-   "detail": "Graph",
+   "detail": "Vec<Vec<usize>>",
    "id": "graph::bipartite_matching::BipartiteMatching::dfs@src/graph/bipartite_matching.rs:96:9ec4a70b565e",
-   "reason": "generic",
+   "reason": "vec",
    "status": "blocked"
   },
   {
-   "detail": "Graph",
+   "detail": "Vec<Vec<usize>>",
    "id": "graph::bipartite_matching::BipartiteMatching::hopcroft_karp@src/graph/bipartite_matching.rs:111:a3ca4e09b383",
-   "reason": "generic",
+   "reason": "vec",
    "status": "blocked"
   },
   {
-   "detail": "Graph",
+   "detail": "Vec<Vec<usize>>",
    "id": "graph::bipartite_matching::BipartiteMatching::kuhn@src/graph/bipartite_matching.rs:46:14a2731fce9f",
-   "reason": "generic",
+   "reason": "vec",
    "status": "blocked"
   },
   {
-   "detail": "Graph",
+   "detail": "Vec<Vec<usize>>",
    "id": "graph::bipartite_matching::BipartiteMatching::new@src/graph/bipartite_matching.rs:15:cf5592ebd0a5",
-   "reason": "generic",
+   "reason": "vec",
    "status": "blocked"
   },
   {
-   "detail": "Graph",
+   "detail": "Vec<Vec<usize>>",
    "id": "graph::bipartite_matching::BipartiteMatching::print_matching@src/graph/bipartite_matching.rs:53:7d85aa543c51",
-   "reason": "generic",
+   "reason": "vec",
    "status": "blocked"
   },
   {
-   "detail": "Graph",
+   "detail": "Vec<Vec<usize>>",
    "id": "graph::bipartite_matching::BipartiteMatching::try_kuhn@src/graph/bipartite_matching.rs:31:1c7cac7a3c42",
-   "reason": "generic",
+   "reason": "vec",
    "status": "blocked"
   },
   {
@@ -19822,9 +20907,9 @@
    "type_checked": true
   },
   {
-   "detail": "math::random::IterMut",
+   "detail": "math::random::IterMut: lifetime parameter",
    "id": "math::random::PCG32::iter_mut@src/math/random.rs:105:98251af60dec",
-   "reason": "generic",
+   "reason": "aggregate_type",
    "status": "blocked"
   },
   {
@@ -22159,13 +23244,13 @@
  },
  "producer": {
   "lower.py": "7d84c7ab786374b9c0874451b2d19683689e2c4dbebea01ae02d8130a94281e4",
-  "lowering/emit.py": "000b343e903b1884ecb6eefe1b8012c9ed0198c04e2fd99a260d70235cc252b3",
+  "lowering/emit.py": "4f36b8dc58a617781b640276a82866f44bd555fe62ee53734ee4bf5de573ae90",
   "lowering/mir.py": "8295af5de96cb404def463fb20ce6a7cf8326d9843ae13b84b0efecf75f0ba18",
   "lowering/ops.py": "68791ee323190e8d2db55b88616ceca579d2401d5a5ba1e770c4fbeec5fde5f0",
   "lowering/shapes.py": "a239a0a7189b98799a335d0cca107026411c954619d4e513327fc5953f75367d",
   "lowering/softfloat.py": "da8b5935457b65db32e6ebb3457585e0363ae9fab5614f1f08ec737c5ae0c1ec",
-  "lowering/std.py": "a5bcce6ce5348258c50b4ed74d6efeab01a8430caffa1629ffd04c41fabd7fc2",
-  "lowering/typedefs.py": "6ec63a1ec95a046070a5cf5d2b9c609c5b0caa29400c775bc141301f9524a4d1"
+  "lowering/std.py": "c3595bdcd78deb094446b92272e0826fe646d8784fc2daf856c46793d12f5785",
+  "lowering/typedefs.py": "db25ffbb27d78f4ffe9157db2ac624b8d619adc9f99f0ca6930f1a7870de5faa"
  },
  "schema": "crust-ca01-lowering/1",
  "source": {

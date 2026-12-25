@@ -1,4 +1,4 @@
-"""Transformations against rustc on a small crate, with controls that must fail."""
+"""Transformations against rustc on small crates, written and random, with controls that must fail."""
 import os
 import re
 import shutil
@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 import lower as lw  # noqa: E402
 import oracle  # noqa: E402
+import random_programs  # noqa: E402
 from lowering import emit, mir, ops, shapes, std, typedefs  # noqa: E402
 
 RUSTC = ["rustc", f"+{lw.TOOLCHAIN}", "--edition", "2021", "-C", "overflow-checks=on", "-C", "debug-assertions=on", "--cap-lints", "allow"]
@@ -26,6 +27,9 @@ REFUSED = {
     "clock": "nondeterministic_or_io", "coded": "aggregate_type", "mut_closure": "mut_reference",
     "caller_of_blocked": "dependency_blocked", "large_array": "array_too_large", "returns_mut": "mut_reference",
     "shr_wide_signed": "shift128_signed", "question_mark": "aggregate_type",
+    "stateful_find": "closure", "reversed_find": "iterator_adapter", "wrapping_div": "std_call_unsupported",
+    "derived_order": "std_call_unsupported", "either_borrow": "mut_reference", "narrow_step": "step_by_type",
+    "non_ascii": "non_ascii_string", "renamed_import": "aggregate_type", "alias_of_vec": "vec",
 }
 
 
@@ -42,7 +46,7 @@ def generate(prog, module="accept"):
     done, refused = lw.lower_all(prog)
     items, why = [], {p.rsplit("::", 1)[-1]: e.code for p, e in refused.items()}
     for path, low in done.items():
-        if not path.startswith(module) or "{closure" in path:
+        if not path.startswith(module) or "{closure" in path or path.rpartition("::")[0] in prog.fns:   # nested: not callable
             continue
         name = path.rsplit("::", 1)[-1]
         if "impl at" in path and name != "swap_bytes_like":      # derived impls
@@ -57,12 +61,10 @@ def generate(prog, module="accept"):
     return sorted(items, key=lambda i: i["path"]), why
 
 
-class Lowering(unittest.TestCase):
+class Harness:
+    """Translate a small crate, build the original next to it, compare."""
     @classmethod
-    def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory(prefix="ca01-low-")
-        cls.work = Path(cls.tmp.name)
-        cls.crate = HERE / "fixtures"
+    def build(cls):
         env = dict(os.environ, RUSTC_BOOTSTRAP="1")
         subprocess.run([*RUSTC, "--crate-type", "lib", "--crate-name", "fixture", f"--emit=mir={cls.work}/f.mir",
                         "-Zmir-include-spans=yes", "-Ztrim-diagnostic-paths=no", "src/lib.rs"], cwd=cls.crate, env=env, check=True)
@@ -90,8 +92,65 @@ class Lowering(unittest.TestCase):
         rep = self.run_items(items, n, same, self.items)
         return {self.items[k]["path"].rsplit("::", 1)[-1]: r["mismatch"] for k, r in rep.items() if r["mismatch"]}
 
+    def wrong(self, *patches, n=40):
+        """Regenerate with a deliberately wrong rule; return the names the comparison catches."""
+        for p in patches:
+            p.start()
+        try:
+            items, _ = generate(program(self.crate, self.text))
+        finally:
+            for p in patches:
+                p.stop()
+        index = {i["path"]: i for i in items}
+        merged = [index.get(i["path"], i) for i in self.items]
+        return self.changed(merged, n)
+
+    @staticmethod
+    def wrong_rules():
+        """name -> (patches, function of the fixtures that must notice)"""
+        O, arith, cmp_, cast, divrem, shift = ops.Ops, ops.Ops.arith, ops.Ops.cmp, ops.Ops.cast, ops.Ops.divrem, ops.Ops.shift
+        nxt, switch, over = std.range_next, emit.parse_switch, ops.Ops.overflows
+
+        def unsigned(a):
+            return ops.S(a.ty.replace("i", "u", 1), a.parts) if a.ty in ops.SIGNED else a
+
+        def swapped(w, t):
+            v, cases, other = switch(w, t)
+            return (v, [(cases[0][0], other)], cases[0][1]) if len(cases) == 1 else (v, cases, other)
+
+        def no_reverse(w, it, ty, back=False):
+            return nxt(w, it, ty, False)
+
+        def inclusive_as_exclusive(w, it, ty, back=False):
+            if ty.name.startswith("std::ops::RangeInclusive<"):
+                c, x, new = nxt(w, shapes.Tup(it.items[:2]), shapes.shape(ty.name.replace("Inclusive", "")), back)
+                return c, x, shapes.Tup((*new.items, it.items[2]))
+            return nxt(w, it, ty, back)
+
+        return {
+            "wrapping instead of checked": ([mock.patch.object(O, "arith", lambda s, op, mode, a, b, h="t": arith(s, op, "wrap", a, b, h))], "narrow_u8"),
+            "checked instead of wrapping": ([mock.patch.object(O, "arith", lambda s, op, mode, a, b, h="t": arith(s, op, "checked", a, b, h))], "wrapping"),
+            "signed compare as unsigned": ([mock.patch.object(O, "cmp", lambda s, op, a, b: cmp_(s, op, unsigned(a), unsigned(b)))], "signed8"),
+            "missing truncation in casts": ([mock.patch.object(O, "cast", lambda s, a, to, h="c": ops.S(to, a.parts) if len(a.parts) == ops.width(to) == 1 and a.ty != "bool" and "f64" not in (a.ty, to) and ops.BITS[to] < ops.BITS[a.ty] else cast(s, a, to, h))], "casts"),
+            "signed division as unsigned": ([mock.patch.object(O, "divrem", lambda s, op, a, b, h="t": ops.S(a.ty, divrem(s, op, unsigned(a), unsigned(b), h).parts))], "signed64"),
+            "shift directions swapped": ([mock.patch.object(O, "shift", lambda s, op, a, k, h="s": shift(s, "shr" if op == "shl" else "shl", a, k, h))], "shifts"),
+            "branches swapped": ([mock.patch.object(emit, "parse_switch", swapped)], "short_circuit"),
+            "rev ignored": ([mock.patch.object(std, "range_next", no_reverse)], "nested_loops"),
+            "last value of ..= dropped": ([mock.patch.object(std, "range_next", inclusive_as_exclusive)], "inclusive"),
+            "overflow flag always false": ([mock.patch.object(O, "overflows", lambda s, op, a, b: ops.mk("bool", 0))], "checked"),
+        }
+
+
+class Lowering(Harness, unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory(prefix="ca01-low-")
+        cls.work = Path(cls.tmp.name)
+        cls.crate = HERE / "fixtures"
+        cls.build()
+
     def test_every_accepted_function_agrees_with_rustc(self):
-        names = {n for f in ("accept", "accept_more") for n in re.findall(r"(?m)^pub fn (\w+)", (self.crate / f"src/{f}.rs").read_text())}
+        names = {n for f in ("accept", "accept_more", "accept_hard", "accept_geo/seg") for n in re.findall(r"(?m)^pub fn (\w+)", (self.crate / f"src/{f}.rs").read_text())}
         have = {i["path"].rsplit("::", 1)[-1] for i in self.items}
         self.assertEqual(names - have, set(), {k: v for k, v in self.why.items() if k in names})
         self.assertEqual(self.skipped, [])
@@ -107,52 +166,8 @@ class Lowering(unittest.TestCase):
         self.assertEqual(names, set(REFUSED))
         self.assertEqual({n: why.get(n) for n in names}, REFUSED)
 
-    def wrong(self, *patches):
-        """Regenerate with a deliberately wrong rule; return the names the comparison catches."""
-        for p in patches:
-            p.start()
-        try:
-            items, _ = generate(program(self.crate, self.text))
-        finally:
-            for p in patches:
-                p.stop()
-        index = {i["path"]: i for i in items}
-        merged = [index.get(i["path"], i) for i in self.items]
-        return self.changed(merged)
-
     def test_wrong_rules_are_caught(self):
-        O, arith, cmp_, cast, divrem, shift = ops.Ops, ops.Ops.arith, ops.Ops.cmp, ops.Ops.cast, ops.Ops.divrem, ops.Ops.shift
-        nxt, switch, over = std.range_next, emit.parse_switch, ops.Ops.overflows
-
-        def unsigned(a):
-            return ops.S(a.ty.replace("i", "u"), a.parts) if a.ty in ops.SIGNED else a
-
-        def swapped(w, t):
-            v, cases, other = switch(w, t)
-            return (v, [(cases[0][0], other)], cases[0][1]) if len(cases) == 1 else (v, cases, other)
-
-        def no_reverse(w, it, ty, back=False):
-            return nxt(w, it, ty, False)
-
-        def inclusive_as_exclusive(w, it, ty, back=False):
-            if ty.name.startswith("std::ops::RangeInclusive<"):
-                c, x, new = nxt(w, shapes.Tup(it.items[:2]), shapes.shape(ty.name.replace("Inclusive", "")), back)
-                return c, x, shapes.Tup((*new.items, it.items[2]))
-            return nxt(w, it, ty, back)
-
-        rules = {
-            "wrapping instead of checked": ([mock.patch.object(O, "arith", lambda s, op, mode, a, b, h="t": arith(s, op, "wrap", a, b, h))], "narrow_u8"),
-            "checked instead of wrapping": ([mock.patch.object(O, "arith", lambda s, op, mode, a, b, h="t": arith(s, op, "checked", a, b, h))], "wrapping"),
-            "signed compare as unsigned": ([mock.patch.object(O, "cmp", lambda s, op, a, b: cmp_(s, op, unsigned(a), unsigned(b)))], "signed8"),
-            "missing truncation in casts": ([mock.patch.object(O, "cast", lambda s, a, to, h="c": ops.S(to, a.parts) if len(a.parts) == ops.width(to) == 1 and a.ty != "bool" and "f64" not in (a.ty, to) and ops.BITS[to] < ops.BITS[a.ty] else cast(s, a, to, h))], "casts"),
-            "signed division as unsigned": ([mock.patch.object(O, "divrem", lambda s, op, a, b, h="t": ops.S(a.ty, divrem(s, op, unsigned(a), unsigned(b), h).parts))], "signed64"),
-            "shift directions swapped": ([mock.patch.object(O, "shift", lambda s, op, a, k, h="s": shift(s, "shr" if op == "shl" else "shl", a, k, h))], "shifts"),
-            "branches swapped": ([mock.patch.object(emit, "parse_switch", swapped)], "short_circuit"),
-            "rev ignored": ([mock.patch.object(std, "range_next", no_reverse)], "nested_loops"),
-            "last value of ..= dropped": ([mock.patch.object(std, "range_next", inclusive_as_exclusive)], "inclusive"),
-            "overflow flag always false": ([mock.patch.object(O, "overflows", lambda s, op, a, b: ops.mk("bool", 0))], "checked"),
-        }
-        for name, (patches, witness) in rules.items():
+        for name, (patches, witness) in self.wrong_rules().items():
             with self.subTest(name):
                 self.assertIn(witness, self.wrong(*patches))
 
@@ -251,6 +266,32 @@ class Lowering(unittest.TestCase):
     def test_replay_is_deterministic(self):
         again, _ = generate(program(self.crate, self.text))
         self.assertEqual([i["text"] for i in again], [i["text"] for i in self.items])
+
+
+class RandomPrograms(Harness, unittest.TestCase):
+    """150 seeded random functions; every one is translated and compared."""
+    COUNT, SEED = 150, 512
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory(prefix="ca01-rnd-")
+        cls.work = Path(cls.tmp.name)
+        cls.crate = cls.work / "crate"
+        (cls.crate / "src").mkdir(parents=True)
+        (cls.crate / "src" / "lib.rs").write_text("pub mod accept;\n")
+        (cls.crate / "src" / "accept.rs").write_text(random_programs.source(cls.SEED, cls.COUNT))
+        cls.build()
+
+    def test_every_random_function_agrees_with_rustc(self):
+        self.assertEqual((len(self.items), self.skipped), (self.COUNT, []))
+        rep = self.run_items(self.items, 60)
+        self.assertEqual({self.items[k]["path"]: r["mismatch"][:1] for k, r in rep.items() if r["mismatch"]}, {})
+        self.assertGreater(sum(r["values"] for r in rep.values()), sum(r["runs"] for r in rep.values()) // 2)
+
+    def test_wrong_rules_are_caught(self):
+        for name, (patches, _) in self.wrong_rules().items():
+            with self.subTest(name):
+                self.assertNotEqual(self.wrong(*patches, n=5), {})
 
 
 if __name__ == "__main__":

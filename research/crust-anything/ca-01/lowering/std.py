@@ -338,6 +338,8 @@ def wrapping_op(w, op, assign, v, ty, hint):
         raise Reject("internal", "Wrapping assign")
     p = v[0].place if assign else None
     a = (w.get(p.local, p.proj) if assign else v[0]).items[0]
+    if op in ("Neg", "Not"):
+        return Tup((w.neg(a, hint) if op == "Neg" else w.bnot(a, hint),))
     b = v[1].items[0] if isinstance(v[1], Tup) else v[1]
     if op in ("Add", "Sub", "Mul"):
         r = w.arith(op.lower(), "wrap", a, b, hint)
@@ -355,6 +357,8 @@ def wrapping_op(w, op, assign, v, ty, hint):
 
 def nonempty(w, it):
     """Unconsumed range -> (is it non-empty, first, last)."""
+    if len(it.items) < 2 or not all(isinstance(x, S) for x in it.items):
+        raise Reject("iterator_adapter", "reversed or stepped range")
     s, e = it.items[:2]
     if BITS[s.ty] == 128:
         raise Reject("iterator_adapter", "128-bit range")

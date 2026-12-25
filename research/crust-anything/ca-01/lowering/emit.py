@@ -89,6 +89,18 @@ class Program:
             if re.fullmatch(r"\{closure@[^}]*\}", t) and (" = " + t) not in b.text:
                 shapes.CLOSURES.setdefault(t, ())      # captures nothing: never written in MIR
 
+    def keeps_state(self, ctype):
+        """Does the closure write to what it captured by value?  rustc types every
+        closure passed as FnMut with `&mut self`, so the statements decide."""
+        body = self.fns.get(self.closures.get(ctype))
+        if body is None or not body.args[0][1].startswith("&mut "):
+            return False
+        read = r"(?:copy|deref_copy|&) ?\(+\*_1\)\.\d+: "
+        for s in (s for b in body.blocks.values() for s in b):
+            if re.search(r"(?<!\w)_1(?!\w)", re.sub(read, "", s)):
+                return True              # anything but a plain read of a captured value
+        return False
+
     def find(self, callee):
         return self.fns.get(callee) or self.fns.get(self.aliases.get(callee))
 
@@ -571,7 +583,7 @@ class Walk(Ops):
         path = self.prog.closures.get(ctype) or self.no("closure", ctype)
         body = self.prog.fns[path]
         if body.args[0][1].startswith("&mut ") and not isinstance(closure, MutRef):
-            self.env["%closure"] = closure      # no captured `&mut` has a shape, so state cannot change
+            self.env["%closure"] = closure      # called by value (FnOnce): its state ends with the call
             self.body.locals["%closure"] = ctype
             closure = MutRef(Place("%closure"))
         return self.user_call(path, body, [closure, *args], shape(body.ret))
@@ -773,6 +785,8 @@ class Lowerer(Walk):
 
     def range_loop(self, kind, s, last, closure, ctype, init=None):
         """Loop over `s..=last` (known non-empty) calling a predicate: `sum` of hits or first hit."""
+        if self.prog.keeps_state(ctype):
+            self.no("closure", "the predicate changes its captured state")
         self.loops = getattr(self, "loops", 0) + 1
         out = []
         for part in (["sum"] if kind == "sum" else ["hit", "val"]):

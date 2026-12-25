@@ -3,6 +3,7 @@
 
 run     build the pinned crate, compare every input, write differential.json
 replay  no Rust: run the Crust side again and compare with the recorded Rust hashes
+survivors  no Rust: try the random edits that were not caught on many more inputs
 
 The Rust side is a copy of the pinned crate. No function body is edited: each
 module gets one dispatcher appended, so private functions can be called where
@@ -40,6 +41,7 @@ SEED = 512
 RANDOM_CASES = 100
 MIXED_CASES = 150     # random cases where each parameter draws from its own pool
 GRID = 256            # most inputs of the small-value grid, and of the boundary grid
+TIES = 12
 CALLS, DEPTH = 20000, 4000      # limits of one Crust evaluation
 RUST_LIMIT_MS = 300
 MUTANTS = 6           # random one-token edits per body
@@ -119,6 +121,7 @@ def inputs(item):
         k = max(2, int(GRID ** (1 / len(types)) + 1e-9))
         out += [("small", x) for x in product(rng, [small(t, k) for t in types])]
         out += [("edge", x) for x in product(rng, [edges(t) for t in types])]
+        out += [("edge", x) for x in ties_and_nans(random.Random(f"{SEED}:{item['path']}:ties"), types)]
     else:                             # enums: every variant of each parameter, values from the two pools
         sizes = [len(p["shape"].get("enum", [0])) for p in params]
         for pick in itertools.islice(itertools.cycle(itertools.product(*map(range, sizes))), max(GRID // 2, *sizes)):
@@ -137,6 +140,20 @@ def inputs(item):
             seen.add(tuple(x))
             unique.append((kind, list(x)))
     return unique
+
+
+def ties_and_nans(rng, types):
+    """Inputs where every scalar of a type has the same value, and inputs with a single NaN."""
+    out = []
+    if len(types) > len(set(types)):
+        for _ in range(TIES):
+            same = {t: rng.choice(rng.choice([small(t, 16), edges(t)])) for t in dict.fromkeys(types)}
+            out.append(flat(same[t] for t in types))
+    for i, t in enumerate(types):
+        if t == "f64":
+            for _ in range(3):
+                out.append(flat((sf.QNAN,) if j == i else rng.choice(small(u, 8)) for j, u in enumerate(types)))
+    return out
 
 
 def pooled(rng, shape):
@@ -354,7 +371,7 @@ def mutants(item, n=MUTANTS):
     rng = random.Random(f"{SEED}:{item['path']}:mutants")
     for m in rng.sample(spots, min(n, len(spots))):
         new = SWAP.get(m[0]) or str(int(m[0]) + 1 if int(m[0]) < (1 << 64) - 1 else 0)
-        yield {"line": text.count("\n", 0, m.start()) + 1, "from": m[0], "to": new}, text[:m.start()] + new + text[m.end():]
+        yield {"line": text.count("\n", 0, m.start()) + 1, "column": m.start() - text.rfind("\n", 0, m.start()), "from": m[0], "to": new}, text[:m.start()] + new + text[m.end():]
 
 
 def mutation_run(items, good):
@@ -371,6 +388,30 @@ def mutation_run(items, good):
             if not hits:
                 survivors.append({"id": it["id"], **what})
     return {"per_body": MUTANTS, "made": made, "caught": caught, "survived": len(survivors), "survivors": survivors}
+
+
+def survivors(n=1000):
+    """Try every edit that survived on n more random inputs per body. -> (tried, [caught now])"""
+    data, now = json.loads((HERE / "differential.json").read_text()), []
+    listed = {json.dumps(s, sort_keys=True) for s in data["random_edits"]["survivors"]}
+    tried = 0
+    for it in load():
+        edits = [(w, t) for w, t in mutants(it) if json.dumps({"id": it["id"], **w}, sort_keys=True) in listed]
+        if not edits:
+            continue
+        rng, params = random.Random(f"{SEED}:{it['path']}:survivors"), it["interface"]["params"]
+        literals = sorted({int(x) for x in re.findall(r"(?<![\w.])\d+(?!\w)", it["text"].split("\nfn rt_")[0])} - {0, 1}) or [2]
+        right = Crust(it["text"], it["interface"])
+        right.runner = oracle.Runner(4000, 800)          # long runs are left out here
+        seen = {tuple(x) for _, x in inputs(it)}
+        extra = [[x for p in params for x in oracle.value(rng, p["shape"], rng.choice(["small", "mid", "wild", literals]))] for _ in range(n)]
+        good = [(x, r) for x in extra if tuple(x) not in seen and (r := right(x)) != "L"]
+        for what, text in edits:
+            hits, first = differs(it, text, good, True)
+            tried += 1
+            if hits:
+                now.append({"id": it["id"], **what, **first})
+    return tried, now
 
 
 # ---------------------------------------------------------------- loop depth
@@ -449,11 +490,15 @@ def run(source, cargo_home, items):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["run", "replay"])
+    p.add_argument("command", choices=["run", "replay", "survivors"])
     p.add_argument("--source", help="checkout of the pinned commit (run)")
     p.add_argument("--cargo-home", help="cargo home that holds the fetched crates (run)")
     p.add_argument("--out", default=str(HERE / "differential.json"))
     a = p.parse_args(argv)
+    if a.command == "survivors":
+        tried, now = oracle.deep(survivors)
+        print(json.dumps({"edits_tried_again": tried, "caught_now": now}, indent=1))
+        return 0
     if a.command == "replay":
         data = oracle.deep(replay)
     else:

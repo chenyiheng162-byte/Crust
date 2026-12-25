@@ -1,6 +1,11 @@
 //! Second batch: 128-bit forms, compile-time folding inside the lowerer, rarer std calls.
 use std::cmp::Ordering;
 
+/// Same name as `accept_geo::Spot`, other fields: must never be taken for it.
+pub struct Spot {
+    pub y: u8,
+    pub x: i32,
+}
 pub struct Point3(pub i16, pub i16, pub u8);
 
 #[derive(Clone, Copy)]

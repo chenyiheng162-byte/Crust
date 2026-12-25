@@ -47,5 +47,6 @@ inside rustc; `inventory/reviewed-code.json` lists the reviewed ones.
 - A recursive body with k result scalars repeats its calls k times per level.
   `logarithmic_fibonacci` and `recursive_lucas_number` are exponential here.
 - Bodies over 512 KiB of output are blocked (`output_too_large`, two sudoku bodies).
+- `find` and `filter` accept a closure only if it does not change what it captured.
 - `generic` bodies have no single monomorphic MIR and are not instantiated.
 - Differential runs are samples, not proofs. `../proofs/` has theorems for a few bodies.

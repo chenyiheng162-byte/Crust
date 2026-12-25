@@ -51,7 +51,8 @@ class TypeDefs:
         if rest.startswith(";"):
             return kind, []
         if rest[0] not in "{(":
-            raise Reject("generic", path)
+            lifetimes = re.match(r"<\s*'\w+(\s*,\s*'\w+)*\s*>", rest)
+            raise Reject("aggregate_type" if lifetimes else "generic", f"{path}: lifetime parameter" if lifetimes else path)
         inner = rest[1:self._close(rest)]
         if "#" in inner or "=" in inner:
             raise Reject("aggregate_type", f"{path}: attribute or discriminant")
@@ -77,14 +78,47 @@ class TypeDefs:
                 fields.append((n.strip(), self._type(t.strip(), module)))
         return fields
 
-    def _type(self, t, module):
-        """Qualify names defined in the same file; leave everything else alone."""
+    def _type(self, t, module, steps=0):
+        """Qualify names defined in the same file or imported from this crate; leave everything else alone."""
         def one(m):
             w = m[0]
             if w[0].isupper() and re.search(rf"\b(struct|enum)\s+{w}\b", self.text(module)):
                 return f"{module}::{w}"
+            if w[0].isupper() and w != "Option":
+                return self._imported(w, module, steps)
             return {"Option": "std::option::Option"}.get(w, w)
         return re.sub(r"(?<![\w:])[A-Za-z_]\w*(?!\w|::)", one, t)
+
+    def _imported(self, name, module, steps=0):
+        """Follow `use super::..`, `self::..` and `crate::..`, through re-exports, to the defining
+        module. Any other name is returned as it is and gets blocked by its own class."""
+        text, paths = self.text(module), []
+        if text is None or steps > 4:
+            raise Reject("aggregate_type", f"import of {name}")
+        if re.search(rf"\b(struct|enum)\s+{name}\b", text):
+            return f"{module}::{name}"
+        alias = [m for m in re.finditer(rf"\btype\s+{name}\s*(<[^=]*)?=([^;]*);", text) if self._depth(text, m.start()) == 0]
+        if len(alias) == 1 and not alias[0][1] and steps <= 4:
+            return self._type(" ".join(alias[0][2].split()), module, steps + 1)
+        for u in re.finditer(r"\buse\s+([^;]*);", text):
+            if self._depth(text, u.start()) == 0 and re.search(rf"\b{name}\b", u[1]):
+                m = re.fullmatch(rf"((?:\w+::)+)(?:{name}|\{{((?:\s*\w+\s*,?)+)\}})", u[1].strip())
+                paths.append(m[1].split("::")[:-1] if m else [])
+        if not paths or paths[0][:1] not in (["super"], ["self"], ["crate"], []):
+            return name
+        if len(paths) != 1 or not paths[0]:
+            raise Reject("aggregate_type", f"import of {name}")
+        at = [] if paths[0][0] == "crate" else module.split("::")
+        for part in paths[0]:
+            if part == "super":
+                at = at[:-1]
+            elif part not in ("self", "crate"):
+                at.append(part)
+        return self._imported(name, "::".join(at), steps + 1) if at else self.no_root(name)
+
+    @staticmethod
+    def no_root(name):
+        raise Reject("aggregate_type", f"import of {name} from the crate root")
 
     @staticmethod
     def _depth(text, end):
