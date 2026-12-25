@@ -159,7 +159,8 @@ def check_reviewed(cargo, env, crate_dir, review):
                 if not (root / name).is_file() or sha((root / name).read_bytes()) != digest:
                     raise InventoryError(f"reviewed file changed: {key} {name}")
             used.append(key)
-    stale = sorted(set(listed) - set(used))
+    arch = host_of(env).split("-")[0]
+    stale = sorted(k for k in set(listed) - set(used) if arch in listed[k].get("only_on", [arch]))
     if stale:
         raise InventoryError(f"review lists packages that are not built: {stale}")
     return packages

@@ -75,6 +75,15 @@ class ReviewGate(unittest.TestCase):
             with self.assertRaisesRegex(inv.InventoryError, "unreviewed"):
                 self.gate({"packages": {}}, [kind])
 
+    def test_review_of_a_package_that_is_not_built(self):
+        review = self.review()
+        review["packages"]["other 1.0.0"] = {"files": {}, "only_on": ["x86_64"]}
+        self.gate(review, ["custom-build"])
+        for only_on in ({"only_on": ["host"]}, {}):
+            review["packages"]["other 1.0.0"] = {"files": {}, **only_on}
+            with self.assertRaisesRegex(inv.InventoryError, "not built"):
+                self.gate(review, ["custom-build"])
+
     def test_changed_reviewed_file_is_refused(self):
         with self.assertRaisesRegex(inv.InventoryError, "reviewed file changed"):
             self.gate(self.review(), ["custom-build"], b"fn main() { loop {} }\n")

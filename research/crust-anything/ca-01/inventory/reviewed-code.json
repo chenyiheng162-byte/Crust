@@ -12,6 +12,16 @@
    },
    "role": "build-dependency of num-traits and matrixmultiply"
   },
+  "cpufeatures 0.3.2": {
+   "conclusion": "Runs rustc --print target-features for a fixed target and writes one macro file into OUT_DIR. No network.",
+   "files": {
+    "build.rs": "e500f33baf1ae00c3d654e771ba994cd90b075a0c5b16c83dd6d8d1a03d939f1"
+   },
+   "only_on": [
+    "x86_64"
+   ],
+   "role": "build script; chacha20 uses the crate on x86 only"
+  },
   "getrandom 0.4.4": {
    "conclusion": "Reads CARGO_CFG_SANITIZE and may print one cfg line. No processes, files or network.",
    "files": {

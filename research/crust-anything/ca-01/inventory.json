@@ -71127,8 +71127,8 @@
  ],
  "producer": {
   "driver.rs": "1d18772aa4f940b493ecfb1935be79a3526a9b591056785d8e72e86989d0e67e",
-  "inventory.py": "3c3ba19da8e5124227ca933025c99f186c731a8801659efa89b339d9ae08e087",
-  "reviewed-code.json": "f709730985ccc2b7c1ab17c2142dfd3d12a2aa5137a3c6de98f35de2d59b4ff7"
+  "inventory.py": "9568dc2ad6f7f49dd259f0ac96c9421abb2a69d96e62ddf24e3253ac28adcede",
+  "reviewed-code.json": "9518b44e797309dec2b2b69ec256c2cee912258580f405800acf9d5f73436e04"
  },
  "schema": "crust-ca01-inventory/1",
  "source": {
