@@ -1,6 +1,6 @@
 # Image for the offline replay. Network is needed only to build it and to fetch.
 FROM rust:1.97.1-bookworm AS rust
-RUN rustup component add rustc-dev
+RUN rustup component add rustc-dev llvm-tools
 
 FROM python:3.12-bookworm
 COPY --from=rust /usr/local/rustup /usr/local/rustup
