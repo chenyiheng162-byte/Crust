@@ -1,5 +1,7 @@
 name: Crust-C
 on:
+  push:
+    branches: [ci-cc-01]
   pull_request:
     paths:
       - 'crust_c/**'
