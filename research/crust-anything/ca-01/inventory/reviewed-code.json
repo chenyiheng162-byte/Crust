@@ -1,0 +1,70 @@
+{
+ "note": "Every crate that runs code while the pinned library is checked. Files were read before first use; a changed hash or a new crate stops the run.",
+ "packages": {
+  "autocfg 1.5.2": {
+   "conclusion": "Runs rustc on tiny probe programs written to stdin, writes and deletes .ll files in OUT_DIR. Reads compiler-related env vars. No network.",
+   "files": {
+    "src/error.rs": "fd8ff67c64f7cd1b9f81325a81de4baa34c39d6ae298bdb33f9829cc91acac39",
+    "src/lib.rs": "772630d0e09d06f343fd72284c8330eacde87d2a4ee22f70af62a0e2119fbf05",
+    "src/rustc.rs": "a8a213ddb64a05c1a1af933bcb331a98879e942b167c33d8f94f9f60ebb14e29",
+    "src/tests.rs": "b39f4d880ad343e65307a9e0c381954ea27adce4732f825516ce7952e2e5a91d",
+    "src/version.rs": "4f7d23b36f01c7be1871be86c038d6cb4689e145d67c82d3793690e9aa05b133"
+   },
+   "role": "build-dependency of num-traits and matrixmultiply"
+  },
+  "getrandom 0.4.4": {
+   "conclusion": "Reads CARGO_CFG_SANITIZE and may print one cfg line. No processes, files or network.",
+   "files": {
+    "build.rs": "662faa06d7b2a9c5bea2c17a127a90e00b9f9b31105b0360da516e47cf816e95"
+   },
+   "role": "build script"
+  },
+  "libc 0.2.192": {
+   "conclusion": "Reads target env vars and prints cfg lines. Runs rustc --version; runs freebsd-version or emcc only for those targets. No file writes or network.",
+   "files": {
+    "build.rs": "0f6725e20e70a9428852280e948d756a345a8f30772f9bf15e876c41c6164b53"
+   },
+   "role": "build script"
+  },
+  "matrixmultiply 0.3.11": {
+   "conclusion": "Uses autocfg to read the rustc version and prints cfg lines. No network.",
+   "files": {
+    "build.rs": "70108cb12936fdbe2123b2018c42899a531c7cb0007b3e402a8fdea7411e88a7"
+   },
+   "role": "build script"
+  },
+  "nalgebra-macros 0.3.0": {
+   "conclusion": "Pure token-to-token transforms: no fs, env, process or network use. It is compiled and loaded because nalgebra re-exports it; no matrix!/vector!/stack!/point! call exists in compiled code of nalgebra or of the inventoried crate, so it is not invoked. Its libraries syn, quote, proc-macro2 and unicode-ident were pinned by Cargo.lock checksum but not read line by line.",
+   "files": {
+    "src/lib.rs": "241f1cd19c46e441ab4280a5fa9a9d253b301810cdf8fc944981c20dee02cb81",
+    "src/matrix_vector_impl.rs": "804a2f88ee7070a44252d3807b842f5f0db6a45210a1f449a41f653471ac630b",
+    "src/stack_impl.rs": "0b794cc0c47a6c3a975ae87b96e26f3c78483b9d09b78e41479dfce756ba2842"
+   },
+   "role": "proc macro"
+  },
+  "num-traits 0.2.19": {
+   "conclusion": "Uses autocfg to probe one f64 method and prints a cfg line. No network.",
+   "files": {
+    "build.rs": "d3969209fc1c9d201c66ed11820d0b328600d75b3971f8ceebeab04900bc0587"
+   },
+   "role": "build script"
+  },
+  "proc-macro2 1.0.107": {
+   "conclusion": "Runs rustc --version and compiles its own three probe files into OUT_DIR, then removes them. No network.",
+   "files": {
+    "build.rs": "baeb20b52f6b536be8657a566591a507bb2e34a45cf8baa42b135510a0c3c729",
+    "src/probe/proc_macro_span.rs": "53853f0c70170c9695294b8867821664d9b8f1c901957b003003a3c26987abbe",
+    "src/probe/proc_macro_span_file.rs": "e7fb4cf8852d9d589bfa3321d8d5cdc8cccb45606ec816a6b8a08f73e416b9ce",
+    "src/probe/proc_macro_span_location.rs": "e022386204b6e042b3c55a6c809923849a2f915199bcbf3be72d0b7c8ffa7f83"
+   },
+   "role": "build script"
+  },
+  "quote 1.0.47": {
+   "conclusion": "Runs rustc --version and prints cfg lines. No files or network.",
+   "files": {
+    "build.rs": "cd6808c02e476b09a520105e2c6f6d325cccb1ecd542cbbcc836a0ae6f6fb0f1"
+   },
+   "role": "build script"
+  }
+ }
+}

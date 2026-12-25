@@ -1,0 +1,34 @@
+# Copy to .github/workflows/ on a branch of a fork to run the Linux replay.
+# Not run yet.
+name: ca-01-inventory
+on:
+  workflow_dispatch:
+  push:
+    paths: ["research/crust-anything/ca-01/**", ".github/workflows/ca-01-inventory.yml"]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build -t ca01 research/crust-anything/ca-01/inventory
+      - name: Fetch pinned source and crates (network)
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          docker run --rm -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/data:/data" -w /repo/research/crust-anything/ca-01/inventory ca01 \
+            python3 inventory.py fetch --source /data/src --cargo-home /data/cargo
+      - name: Run twice and test (no network)
+        run: |
+          docker run --rm --network none -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/data:/data" -w /repo/research/crust-anything/ca-01/inventory \
+            -e CA01_SOURCE=/data/src -e CA01_CARGO_HOME=/data/cargo ca01 sh -ec '
+              python3 inventory.py run --source /data/src --cargo-home /data/cargo --inventory /data/inventory.json
+              python3 test_inventory.py -v'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ca-01-inventory-linux
+          path: ${{ runner.temp }}/data/inventory.json
