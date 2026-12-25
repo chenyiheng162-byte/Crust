@@ -1,0 +1,15 @@
+version = 1
+
+# The tools, tests, proofs and records of CA-01.
+[[annotations]]
+path = "**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 CA-01 contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Translated from, or copied from, TheAlgorithms/Rust 976f1cdcdab3fab85301c38b28c28e6c5c503e9a.
+[[annotations]]
+path = ["out/**", "inventory/LICENSE-TheAlgorithms"]
+precedence = "override"
+SPDX-FileCopyrightText = "2019 The Algorithms"
+SPDX-License-Identifier = "MIT"

@@ -12,10 +12,10 @@ fail-closed lowerer with receipts follows #511; no file of it is used here.
     python3 lower.py check --source SRC --mir pinned.mir
     python3 tests/test_helpers.py
     python3 tests/test_lowering.py
-    python3 tests/run_pinned.py --source SRC --cargo-home HOME
 
 Python 3.12 and rustc 1.97.1 are required. `HOME` is a cargo home that already
-holds the locked crates; `mir` and `run_pinned.py` run cargo offline.
+holds the locked crates; `mir` runs cargo offline. The comparison with the pinned
+Rust crate is `../differential.py`.
 `inventory.json` and `inventory/Cargo.lock` come from the inventory step.
 `check` lowers again and compares every byte; it needs the MIR file, which is
 rebuilt with `mir` (its SHA-256 is recorded in `lowering.json`).
@@ -48,4 +48,4 @@ inside rustc; `inventory/reviewed-code.json` lists the reviewed ones.
   `logarithmic_fibonacci` and `recursive_lucas_number` are exponential here.
 - Bodies over 512 KiB of output are blocked (`output_too_large`, two sudoku bodies).
 - `generic` bodies have no single monomorphic MIR and are not instantiated.
-- Differential runs are samples, not proofs. Nothing here is proved.
+- Differential runs are samples, not proofs. `../proofs/` has theorems for a few bodies.

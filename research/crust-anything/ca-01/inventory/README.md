@@ -99,7 +99,7 @@ assistance; it is not an independent audit.
 
 - Byte-identical output is expected only on the same host triple with the same
   files in this directory; `toolchain` records the host's `cfg`.
-- Linux replay (`Dockerfile`, `ci.yml`) is provided but has not been run yet.
+- Linux replay (`../ci/`) is provided but has not been run yet.
 - The local macOS run is sandboxed against network access; it is not a
   container.
 - Changing `driver.rs`, `inventory.py` or `reviewed-code.json` changes the

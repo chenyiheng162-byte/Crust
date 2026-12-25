@@ -56,14 +56,29 @@ pub mod ca01_codec {
 '''
 
 MAIN = r'''
+// CA01_LIMIT_MS: time limit for one input. When it passes, the process exits; the
+// caller records a limit for that input. A stack overflow ends the process the same way.
+static START: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 fn main() {
+    use std::sync::atomic::Ordering::SeqCst;
     std::panic::set_hook(Box::new(|_| {}));
-    let t = std::thread::Builder::new().stack_size(1 << 30).spawn(|| {
+    let zero = std::time::Instant::now();
+    if let Ok(limit) = std::env::var("CA01_LIMIT_MS") {
+        let limit: u64 = limit.parse().unwrap();
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            let s = START.load(SeqCst);
+            if s > 0 && zero.elapsed().as_millis() as u64 + 1 > s + limit { std::process::exit(3) }
+        });
+    }
+    let t = std::thread::Builder::new().stack_size(64 << 20).spawn(move || {
         for line in std::io::stdin().lines() {
             let line = line.unwrap();
             let mut it = line.split_whitespace();
             let k: usize = it.next().unwrap().parse().unwrap();
+            START.store(zero.elapsed().as_millis() as u64 + 1, SeqCst);
             let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { let mut o = String::new(); KRATE::ca01_run(k, &mut it, &mut o); o }));
+            START.store(0, SeqCst);
             match r { Ok(o) => println!("V{o}"), Err(_) => println!("P") }
         }
     }).unwrap();
