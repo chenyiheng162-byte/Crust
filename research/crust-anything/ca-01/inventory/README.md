@@ -18,7 +18,7 @@ Crate versions are fixed by `Cargo.lock` in this directory.
 From this directory. `SRC` and `CARGO` are any two empty or new locations.
 
 ```sh
-rustup toolchain install 1.97.1 --component rustc-dev
+rustup toolchain install 1.97.1 --component rustc-dev,llvm-tools   # Linux needs llvm-tools
 python3 inventory.py fetch --source "$SRC" --cargo-home "$CARGO"   # network
 python3 inventory.py run   --source "$SRC" --cargo-home "$CARGO"   # offline
 python3 inventory.py check --source "$SRC"
@@ -88,7 +88,8 @@ generic parameter.
 
 `reviewed-code.json` holds the file hashes and one-line conclusion for every
 crate that runs code during `cargo check`: six build scripts (and `autocfg`,
-which two of them use) and one procedural macro, `nalgebra-macros`. `run`
+which two of them use) and one procedural macro, `nalgebra-macros`. On x86-64
+there is a seventh build script, `cpufeatures`. `run`
 refuses to start cargo's build if any other build script or procedural macro
 appears, or if a reviewed file changed. The macro's own libraries (`syn`,
 `quote`, `proc-macro2`, `unicode-ident`) are pinned by lock file checksum but

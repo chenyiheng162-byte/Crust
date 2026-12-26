@@ -50,7 +50,7 @@ about seven minutes and needs no Rust. It prints NOT RUN for the stages below.
 To make everything again from the source (rustc 1.97.1 with `rustc-dev`, Lean 4.36.0):
 
 ```sh
-rustup toolchain install 1.97.1 --component rustc-dev
+rustup toolchain install 1.97.1 --component rustc-dev,llvm-tools   # Linux needs llvm-tools
 python3 inventory/inventory.py fetch --source SRC --cargo-home CARGO     # network
 python3 verify.py --source SRC --cargo-home CARGO --lean --all           # offline
 ```

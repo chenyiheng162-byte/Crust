@@ -66,7 +66,7 @@ class Harness:
     @classmethod
     def build(cls):
         env = dict(os.environ, RUSTC_BOOTSTRAP="1")
-        subprocess.run([*RUSTC, "--crate-type", "lib", "--crate-name", "fixture", f"--emit=mir={cls.work}/f.mir",
+        subprocess.run([*RUSTC, "--crate-type", "lib", "--crate-name", "fixture", "--out-dir", str(cls.work), f"--emit=mir={cls.work}/f.mir",
                         "-Zmir-include-spans=yes", "-Ztrim-diagnostic-paths=no", "src/lib.rs"], cwd=cls.crate, env=env, check=True)
         cls.text = (cls.work / "f.mir").read_text()
         cls.items, cls.why = generate(program(cls.crate, cls.text))
