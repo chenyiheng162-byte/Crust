@@ -14,6 +14,24 @@ concurrency:
 env:
   DIR: research/crust-anything/ca-01
 jobs:
+  quick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build -t ca01 - < "$DIR/ci/Dockerfile"
+      - name: Fetch the pinned source and crates (the only step with network)
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          docker run --rm -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/data:/data" -w "/repo/$DIR" ca01 \
+            python3 inventory/inventory.py fetch --source /data/src --cargo-home /data/cargo
+      - name: Only the last stage, for a fast answer
+        run: |
+          docker run --rm --network none -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/data:/data" -w "/repo/$DIR" ca01 \
+            python3 -c "import verify; print(verify.rust(verify.HERE, '/data/src', '/data/cargo'))"
   rust:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
